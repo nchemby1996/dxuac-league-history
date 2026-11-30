@@ -4,8 +4,8 @@
     python site/check_site.py [_site]
 
 Checks: href/src targets exist (fragments must match an id), no GUID-like strings anywhere,
-no private file paths. (The in-progress season may appear on the site since 2026-11-18, by commissioner
-decision: weekly newsletter issues and the running season story are published.)
+no private file paths. The season in progress is published like any other season (its own season page,
+the weekly newsletter and the running season story; commissioner decisions 2026-11-18 and 2026-11-30).
 Exit code 1 on any failure."""
 
 import re

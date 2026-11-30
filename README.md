@@ -1,7 +1,7 @@
 # DJUAC League History — Official League Archives
 
-A public, evidence-backed history of the D.J.U.A.C. ESPN fantasy football league, 2007–2025,
-published as a static website on GitHub Pages.
+A public, evidence-backed history of the D.J.U.A.C. ESPN fantasy football league, from 2007 through the
+season in progress, published as a static website on GitHub Pages.
 
 ## Structure
 
@@ -33,13 +33,22 @@ Search (also Ctrl/⌘-K on every page), About/Methodology.
 3. Build and check locally:
    ```bash
    python site/build.py         # writes _site/
-   python site/check_site.py    # every link resolves; no GUIDs or in-progress-season content
+   python site/check_site.py    # every link resolves; no GUIDs or private paths
    python -m http.server -d _site 8000   # preview at http://localhost:8000
    ```
 4. Commit `data/` (and any `content/` changes) and open a PR. Merging to `main` deploys.
 
-Adding a season after it ends: raise `MAX_PUBLIC_SEASON` in the data repo's exporter (after the
-commissioner approves the final snapshot), re-export, copy, build. Nothing is hardcoded per season.
+The season in progress: `data/current_season.json` drives its season page (`seasons/<year>/`, also the
+"This Season" nav link). Every Wednesday the newsletter run refreshes the data repo's season tables, then:
+```bash
+PYTHONPATH=src python -m djuac_history.current_season_export --out public_data   # in the data repo
+cp ../dxuac-league-history-data/public_data/current_season.json data/
+```
+The page shows standings, the week-by-week race, every result, top performances, trades, the Matchup of the
+Week log and the running story (`content/this-season.md`). Record book, leaderboards and career stats come from
+the archive bundle; a season joins them when it's extracted into the archive (raise `MAX_PUBLIC_SEASON` in the
+data repo's exporter, re-export, copy, build). Once it's in the archive, the season page switches to the archive
+layout automatically and `current_season.json` can be removed. Nothing is hardcoded per season.
 
 Design tokens: `site/shared-design-tokens.json` is a verbatim copy of the data repo's
 `publications/newsletter_data/design_tokens.json`, so the site and newsletter match. Update it there
