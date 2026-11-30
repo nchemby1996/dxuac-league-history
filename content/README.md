@@ -2,11 +2,14 @@
 
 Season stories for 2007–2025 are in `seasons/`, written only from verified league data. Every claim is logged with its
 source in the private data workflow. Owner legacies and the league-history essay are still to come; until a file
-exists, a page shows a "Coming after the 2026 season" placeholder.
+exists, a page shows an "In the works" placeholder.
 
 | File | Appears on |
 |---|---|
 | `home.md` | Home page, "The story so far" |
+| `this-season.md` | The season-in-progress page (`seasons/<year>/`), "The season so far"; rewritten every Wednesday |
+| `motw.json` | Matchup of the Week log on the season-in-progress page |
+| `newsletter/<year>-week-NN.html` | The Ledger issues |
 | `seasons/<YEAR>.md` (e.g. `seasons/2014.md`) | That season's page, above the tabs |
 | `owners/<OWNER_ID>.md` (e.g. `owners/OWNER_006.md`) | That owner's page, above the tabs |
 | `redactions.json` | Optional team-name masking (see below) |

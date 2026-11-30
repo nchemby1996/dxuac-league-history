@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 import tokens  # noqa: E402
 
 REPO = HERE.parent
-PLACEHOLDER = "Coming after this season"
+PLACEHOLDER = "In the works"
 SITE_URL = "https://nchemby1996.github.io/dxuac-league-history/"
 
 NAV = [("Home", "index.html"), ("Champions", "champions/index.html"), ("Seasons", "seasons/index.html"),
@@ -188,6 +188,10 @@ class Data:
         self.content_dir = content_dir
         self.owner = {o["owner_id"]: o for o in self.owners}
         self.season = {s["season"]: s for s in self.seasons}
+        # The season in progress (weekly, from the newsletter season tables); absent between seasons.
+        self.current = load("current_season.json") if (data_dir / "current_season.json").exists() else None
+        if self.current and self.current["season"] in self.season:
+            self.current = None  # the archive already has it
         self._apply_redactions()
 
     def _apply_redactions(self):
@@ -396,6 +400,11 @@ def owner_link(d: Data, root: str, owner_id, team_name=None) -> str:
     return link
 
 
+def this_season_href(d: "Data", root: str = "") -> str:
+    """Link target for the season in progress (its season page), or the running story when there is none."""
+    return f"{root}seasons/{d.current['season']}/index.html" if d.current else f"{root}this-season/index.html"
+
+
 def season_link(root: str, season, anchor="") -> str:
     return f'<a href="{root}seasons/{season}/index.html{anchor}">{season}</a>'
 
@@ -452,7 +461,7 @@ def page_home(site: Site):
         latest_html = (f'<section style="margin-top:2rem" aria-labelledby="latest-title"><div class="kicker">Latest from The Ledger</div>'
                        f'<h2 id="latest-title">{e(li["title"])}</h2><p class="lede">{e(li["summary"])}</p>'
                        f'<p class="small"><a href="newsletter/{e(li["slug"])}/index.html">Read Week {li["week"]} →</a> · '
-                       f'<a href="newsletter/index.html">All issues</a> · <a href="this-season/index.html">The season so far</a></p></section>')
+                       f'<a href="newsletter/index.html">All issues</a> · <a href="{this_season_href(d)}">The season so far</a></p></section>')
     banner = "".join(
         f'<a href="seasons/{s["season"]}/index.html"><span class="ltr" title="The letter for the following season">{d.letter(s["season"])}</span><div class="yr">{s["season"]}</div>'
         f'<div class="who">{e(d.name(s["champion"]["owner_id"]))}</div><div class="team-name">{e(s["champion"]["team_name"])}</div></a>'
@@ -574,8 +583,16 @@ def page_seasons_index(site: Site):
                      f'<div class="small muted">Top seed: {e(d.name(s["top_seed"]["owner_id"]))}</div></div>'
                      f'<div class="card-footer badges">{quality_badge(s["player_points_quality"])}'
                      f'{badge("Trades", "outline") if s["trades_available"] else badge("No trade data", "unavailable")}</div></a>')
+    cur = d.current
+    if cur:
+        top = cur["standings"][0]
+        cards.insert(0, f'<a class="card" href="{cur["season"]}/index.html"><div class="card-header"><div class="kicker">In progress · week {cur["through_week"]} of {cur["regular_season_weeks"]}</div>'
+                        f'<h3 class="card-title" style="font-size:1.5rem">{cur["season"]}</h3></div>'
+                        f'<div class="card-content"><div class="badges" style="margin-bottom:.5rem">{badge("No. 1 seed" if top["espn_seed"] == 1 else "Leader", "bye")} <strong>{e(d.name(top["owner_id"]))}</strong></div>'
+                        f'<div class="small muted">{record_str(top["wins"], top["losses"], top["ties"])} · updated every Wednesday</div></div>'
+                        f'<div class="card-footer badges">{badge("In progress", "secondary")}</div></a>')
     body = f"""<div class="page-head"><div class="kicker">Archive</div><h1>Seasons</h1>
-<p class="lede">{len(d.seasons)} completed seasons. Each page has final standings, the playoff bracket, every weekly result, top performances, the draft board and (from 2018) trades.</p></div>
+<p class="lede">{len(d.seasons)} completed seasons{f" and the {cur['season']} season in progress" if cur else ""}. Each completed season has final standings, the playoff bracket, every weekly result, top performances, the draft board and (from 2018) trades.</p></div>
 <div class="grid sm-2 lg-3">{''.join(cards)}</div>"""
     site.write("seasons/index.html", "Seasons", body, active="Seasons", crumbs=[("Seasons", None)])
 
@@ -1024,36 +1041,162 @@ def page_newsletter_issue(site: Site, i: dict, newer, older):
                crumbs=[("Newsletter", "newsletter/index.html"), (f"Week {i['week']}", None)], description=i["summary"])
 
 
-def page_this_season(site: Site):
-    story = site.d.content("this-season.md")
-    motw = ""
+def motw_log_html(site: Site, root: str) -> str:
+    """Matchup of the Week log (content/motw.json), linked to each week's newsletter issue."""
     mp = site.d.content_dir / "motw.json"
-    if mp.exists():
-        log = json.loads(mp.read_text(encoding="utf-8"))
-        rows = []
-        for r in log:
-            wk = r["week"]
-            link = f'<a href="../newsletter/2026-week-{wk:02d}/index.html">{wk}</a>' if (site.d.content_dir / "newsletter" / f"2026-week-{wk:02d}.html").exists() else str(wk)
-            res = r.get("result")
-            if res:
-                hi, lo = sorted([(res["home"], res["home_score"]), (res["away"], res["away_score"])], key=lambda x: -x[1])
-                outcome = f'{e(hi[0])} {fmt_num(hi[1])}, {e(lo[0])} {fmt_num(lo[1])}'
-            else:
-                outcome = "Not played yet"
-            a, b = r["pick"]
-            rows.append(f'<tr><td class="num" data-v="{wk}">{link}</td><td>{e(a)} v. {e(b)}</td>'
-                        f'<td class="num">{r["score"]["total"]:.1f}</td><td>{outcome}</td>'
-                        f'<td>{e(r["also_considered"]["pair"][0])} v. {e(r["also_considered"]["pair"][1])}</td></tr>')
-        motw = ('<section class="section"><h2>Matchup of the Week log</h2>'
-                + table([("Week", "num"), ("Pick", "text"), ("Score", "num"), ("Result", "text"), ("Also considered", "text")], rows,
-                        caption="Each week's pick, scored out of 100 on stakes, team quality, series history, streaks and projection gap. Weeks 1 to 10 were scored after the fact from the same ESPN data and the same formula; series history counts meetings through 2025.")
-                + "</section>")
+    if not mp.exists():
+        return ""
+    log = json.loads(mp.read_text(encoding="utf-8"))
+    yr = site.d.current["season"] if site.d.current else site.d.meta["last_season"] + 1
+    rows = []
+    for r in log:
+        wk = r["week"]
+        slug_ = f"{yr}-week-{wk:02d}"
+        link = f'<a href="{root}newsletter/{slug_}/index.html">{wk}</a>' if (site.d.content_dir / "newsletter" / f"{slug_}.html").exists() else str(wk)
+        res = r.get("result")
+        if res:
+            hi, lo = sorted([(res["home"], res["home_score"]), (res["away"], res["away_score"])], key=lambda x: -x[1])
+            outcome = f'{e(hi[0])} {fmt_num(hi[1])}, {e(lo[0])} {fmt_num(lo[1])}'
+        else:
+            outcome = "Not played yet"
+        a, b = r["pick"]
+        rows.append(f'<tr><td class="num" data-v="{wk}">{link}</td><td>{e(a)} v. {e(b)}</td>'
+                    f'<td class="num">{r["score"]["total"]:.1f}</td><td>{outcome}</td>'
+                    f'<td>{e(r["also_considered"]["pair"][0])} v. {e(r["also_considered"]["pair"][1])}</td></tr>')
+    return table([("Week", "num"), ("Pick", "text"), ("Score", "num"), ("Result", "text"), ("Also considered", "text")], rows,
+                 caption="Each week's pick, scored out of 100 on stakes, team quality, series history, streaks and projection gap. Weeks 1 to 10 were scored after the fact from the same ESPN data and the same formula; series history counts meetings through 2025.")
+
+
+def page_this_season(site: Site):
+    d = site.d
+    if d.current:
+        # The season page is the home of the season in progress; keep the old address working.
+        target = f'../seasons/{d.current["season"]}/index.html'
+        body = (f'<meta http-equiv="refresh" content="0; url={target}"><div class="page-head"><h1>The season so far</h1>'
+                f'<p class="lede">This page has moved to <a href="{target}">the {d.current["season"]} season page</a>.</p></div>')
+        site.write("this-season/index.html", "The Season So Far", body, active="This Season", crumbs=[("This Season", None)])
+        return
+    story = d.content("this-season.md")
+    motw = motw_log_html(site, "../")
+    if motw:
+        motw = '<section class="section"><h2>Matchup of the Week log</h2>' + motw + "</section>"
     body = f"""<div class="page-head"><div class="kicker">The season so far</div><h1>The current season</h1>
 <p class="lede">The Ledger's running account of the season in progress. Rewritten every Wednesday.</p></div>
 <div class="prose nl" style="max-width:52rem">{story or placeholder("The season so far")}</div>
 {motw}"""
     site.write("this-season/index.html", "The Season So Far", body, active="This Season", crumbs=[("This Season", None)],
                description="The Ledger's running account of the season in progress.")
+
+
+def page_current_season(site: Site):
+    """The season in progress: same shape as an archive season page, rebuilt every week from current_season.json."""
+    d = site.d
+    cur = d.current
+    yr = cur["season"]
+    root = "../../"
+    teams = {t["owner_id"]: t["team_name"] for t in cur["teams"]}
+    games = []
+    for g in cur["games"]:
+        gg = dict(g)
+        gg["home"] = {**g["home"], "team_name": teams[g["home"]["owner_id"]], "adjustment": 0}
+        gg["away"] = {**g["away"], "team_name": teams[g["away"]["owner_id"]], "adjustment": 0}
+        games.append(gg)
+    wk = cur["through_week"]
+    issues = {i["week"]: i for i in getattr(d, "issues", []) if i.get("season") == yr}
+
+    # standings
+    rows = []
+    for i, r in enumerate(cur["standings"], 1):
+        seed = r["espn_seed"] or i
+        b = badge("Bye line", "bye", "Seeds 1–4 earned first-round byes in 2023–2025") if seed <= 4 else ""
+        rows.append(f'<tr><td class="num">{seed}</td><td>{owner_link(d, root, r["owner_id"], teams[r["owner_id"]])}</td>'
+                    f'<td class="num" data-v="{r["wins"] + 0.5 * r["ties"]}">{record_str(r["wins"], r["losses"], r["ties"])}</td>'
+                    f'<td class="num">{fmt_pts(r["points_for"])}</td><td class="num">{fmt_pts(r["points_against"])}</td>'
+                    f'<td class="num" data-v="{(1 if r["streak"][:1] == "W" else -1) * int(r["streak"][1:] or 0)}">{e(r["streak"])}</td>'
+                    f'<td><div class="badges">{b}</div></td></tr>')
+    seed_note = "ESPN's seeds" if cur["standings"][0]["espn_seed"] else "Ranked by win percentage, then points for"
+    standings = table([("Seed", "num"), ("Owner / team", "text"), ("W–L", "num"), ("PF", "num"), ("PA", "num"), ("Streak", "num"), ("", "none")],
+                      rows, caption=f"After week {wk} of {cur['regular_season_weeks']}. {seed_note}. Seeds 1–4 earned first-round byes in each of the last three seasons.")
+
+    # the race: rank after every week
+    weeks = sorted(int(w) for w in cur["standings_by_week"])
+    pos = {w: {r["owner_id"]: (r["espn_seed"] or r["calc_rank"]) for r in cur["standings_by_week"][str(w)]} for w in weeks}
+    race_rows = []
+    for r in cur["standings"]:
+        oid = r["owner_id"]
+        cells = "".join(f'<td class="num{" top" if pos[w][oid] <= 4 else ""}">{pos[w][oid]}</td>' for w in weeks)
+        race_rows.append(f'<tr><td>{owner_link(d, root, oid)}</td>{cells}</tr>')
+    race = table([("Owner", "text")] + [(f"Wk {w}", "num") for w in weeks], race_rows, cls="compact",
+                 caption="Position after each week. Weeks where ESPN's seeds were captured use them; the rest rank by win percentage, then points for.")
+
+    # weekly results, newest first, each linked to its newsletter issue when there is one
+    rw = defaultdict(list)
+    for g in games:
+        rw[g["week"]].append(g)
+    def week_title(w):
+        nxt = issues.get(w + 1)
+        link = f' <a class="small" href="{root}newsletter/{e(nxt["slug"])}/index.html">The Ledger →</a>' if nxt else ""
+        return f"Week {w}{link}"
+    weekly = '<div class="weeks">' + "".join(card(week_title(w), "".join(game_line(d, root, g) for g in rw[w]), flush=True) for w in sorted(rw, reverse=True)) + "</div>"
+
+    # top performances
+    perf = [(g[a], g[b], g) for g in games for a, b in (("home", "away"), ("away", "home"))]
+    def prow(side, opp, g):
+        res = "W" if g["winner_owner_id"] == side["owner_id"] else ("T" if g["tie"] else "L")
+        return (f'<tr><td>{owner_link(d, root, side["owner_id"], side["team_name"])}</td><td class="num">{g["week"]}</td>'
+                f'<td class="num">{fmt_pts(side["score"])}</td><td>{res} vs {e(d.name(opp["owner_id"]))}</td></tr>')
+    hi = sorted(perf, key=lambda x: -x[0]["score"])[:25]
+    lo = sorted(perf, key=lambda x: x[0]["score"])[:25]
+    margin_rows = []
+    for g in sorted(games, key=lambda g: -g["margin"])[:25]:
+        w = g["home"] if g["winner_owner_id"] == g["home"]["owner_id"] else g["away"]
+        l = g["away"] if w is g["home"] else g["home"]
+        margin_rows.append(f'<tr><td>{owner_link(d, root, w["owner_id"], w["team_name"])}</td><td class="num">{g["week"]}</td>'
+                           f'<td class="num">{fmt_pts(g["margin"])}</td><td>{fmt_pts(w["score"])}–{fmt_pts(l["score"])} vs {e(d.name(l["owner_id"]))}</td></tr>')
+    player_rows = [f'<tr><td>{e(p["player"])} <span class="muted small">{e(p["position"])}</span></td><td>{owner_link(d, root, p["owner_id"])}</td>'
+                   f'<td class="num">{p["week"]}</td><td class="num">{fmt_pts(p["points"])}</td></tr>' for p in cur["top_player_performances"]]
+    hdr = [("Owner / team", "none"), ("Week", "none"), ("Points", "none"), ("Result", "none")]
+    top = ('<div class="grid lg-2">'
+           + card("Highest scores", expandable(hdr, [prow(*x) for x in hi]), "Team scores", flush=True)
+           + card("Lowest scores", expandable(hdr, [prow(*x) for x in lo]), "Team scores", flush=True)
+           + card("Biggest blowouts", expandable([("Winner", "none"), ("Week", "none"), ("Margin", "none"), ("Score", "none")], margin_rows), "Winning margin", flush=True)
+           + card("Best individual games", expandable([("Player", "none"), ("Owner", "none"), ("Week", "none"), ("Points", "none")], player_rows), "Points scored in a starting slot", flush=True)
+           + "</div>")
+
+    panels = [("standings", "Standings", standings), ("race", "The race", race), ("results", "Weekly results", weekly),
+              ("top", "Top performances", top)]
+    trows = []
+    for t in cur["trades"]:
+        a, b = t["teams"]
+        trows.append(f'<tr><td class="num">{t["scoring_period"]}</td><td>{owner_link(d, root, a["owner_id"])}<div class="small muted">gets {e(", ".join(a["received"]))}</div></td>'
+                     f'<td>{owner_link(d, root, b["owner_id"])}<div class="small muted">gets {e(", ".join(b["received"]))}</div></td></tr>')
+    panels.append(("trades", f"Trades ({len(trows)})", table([("Week", "num"), ("Team A", "text"), ("Team B", "text")], trows,
+                                                             caption="Trades ESPN has processed. Week = the first week the players count for their new team.")
+                   if trows else "<p>No trades processed yet this season.</p>"))
+    motw = motw_log_html(site, root)
+    if motw:
+        panels.append(("motw", "Matchup of the Week", motw))
+
+    leader = cur["standings"][0]
+    most = max(cur["standings"], key=lambda r: r["points_for"])
+    story = d.content("this-season.md")
+    if story:  # the story is written with links relative to a one-level page; this page sits two levels down
+        story = story.replace('href="../', f'href="{root}')
+    latest = d.issues[0] if getattr(d, "issues", None) else None
+    latest_html = (f' · <a href="{root}newsletter/{e(latest["slug"])}/index.html">Latest Ledger: {e(latest["title"])}</a>' if latest else "")
+    pager = ('<nav class="pager" aria-label="Season navigation">'
+             + (f'<a href="../{max(d.season)}/index.html">← {max(d.season)}</a>' if d.season else "<span></span>") + "<span></span></nav>")
+    body = f"""
+<div class="page-head"><div class="kicker">Season in progress · updated every Wednesday</div><h1>The {yr} Season</h1>
+<p class="lede">After week {wk} of {cur['regular_season_weeks']}: {badge('No. 1 seed' if leader['espn_seed'] == 1 else 'Leader', 'bye')} <strong>{owner_link(d, root, leader['owner_id'])}</strong> ({record_str(leader['wins'], leader['losses'], leader['ties'])}) ·
+Most points {owner_link(d, root, most['owner_id'])} ({fmt_pts(most['points_for'])}){latest_html}</p></div>
+<section style="margin-bottom:1.5rem" aria-label="Season story"><h2>The season so far</h2>{('<div class="prose nl" style="max-width:52rem">' + story + '</div>') if story else placeholder('The ' + str(yr) + ' season story')}</section>
+{tabs('season', panels)}
+<p class="small muted" style="margin-top:1rem">Results, standings and player points come from ESPN as of week {wk}. The record book, leaderboards and career stats cover {d.meta['first_season']}–{d.meta['last_season']} and take in {yr} once its games are added to the archive.</p>
+{pager}"""
+    site.write(f"seasons/{yr}/index.html", f"{yr} Season", body, active="This Season",
+               crumbs=[("Seasons", "seasons/index.html"), (str(yr), None)],
+               description=f"D.J.U.A.C. {yr}, in progress: standings, every result, top performances and trades, updated weekly.")
 
 
 def page_search(site: Site):
@@ -1081,7 +1224,7 @@ def page_lore(site: Site):
         tiles.append(f'<div class="tile"><div class="yr">{yr}</div><div class="nm">D.<span>{e(ltr)}</span>.U.A.C.</div>'
                      f'<div class="by">after {e(d.name(d.season[prev]["champion"]["owner_id"]))} won {prev}</div></div>')
     holder = d.name(d.season[seasons[-1]]["champion"]["owner_id"])
-    tiles.append(f'<div class="tile next"><div class="yr">Next season</div><div class="nm">D.<span>{e(d.current_letter)}</span>.U.A.C.</div>'
+    tiles.append(f'<div class="tile next"><div class="yr">{d.current["season"] if d.current else "Next season"}</div><div class="nm">D.<span>{e(d.current_letter)}</span>.U.A.C.</div>'
                  f'<div class="by">{e(holder)} holds the Sword</div></div>')
     story = d.content("lore.md") or ""
     grid = '<div class="letter-grid" aria-label="The league name, season by season">' + "".join(tiles) + "</div>"
@@ -1113,7 +1256,7 @@ def page_about(site: Site):
 The data was extracted programmatically, stored unchanged, then normalized and cross-checked: computed regular-season records match ESPN's season records for all 195 team-seasons,
 every championship-game winner matches ESPN's final rank 1, and every season's draft has teams × rounds picks.</p>
 <p>Owners are tracked by a permanent owner ID tied to the displayed owner name, never by team name, so a single owner's history stays together through every rename.
-The {d.meta['last_season'] + 1} season is in progress: its weekly newsletters and a running season story are on the <a href="../newsletter/index.html">Newsletter</a> and <a href="../this-season/index.html">This Season</a> pages, and its results join the record book and leaderboards once it's final.</p></section>
+The {d.meta['last_season'] + 1} season is in progress. Its <a href="{this_season_href(d, '../')}">season page</a> (standings, every result, top performances, trades and the running season story) and the <a href="../newsletter/index.html">weekly newsletter</a> update every Wednesday from ESPN. The record book, leaderboards and career stats cover {d.meta['first_season']}–{last} and take in {d.meta['last_season'] + 1} once its games are added to the archive.</p></section>
 <section><h2>Method notes</h2><ul>{notes}</ul></section>
 <section><h2>Definitions</h2><ul>
 <li><strong>Regular-season stats</strong> exclude every postseason game.</li>
@@ -1159,6 +1302,10 @@ def search_index(d: Data) -> list[dict]:
     for s in sorted(d.seasons, key=lambda s: -s["season"]):
         idx.append({"t": "season", "l": f'{s["season"]} season', "s": f'Champion: {d.name(s["champion"]["owner_id"])}',
                     "u": f'seasons/{s["season"]}/index.html', "k": str(s["season"]), "w": 3})
+    if d.current:
+        cur = d.current
+        idx.append({"t": "season", "l": f'{cur["season"]} season', "s": f'In progress · week {cur["through_week"]}',
+                    "u": f'seasons/{cur["season"]}/index.html', "k": f'{cur["season"]} this season current', "w": 4})
     seen = set()
     for s in d.seasons:
         for r in s["standings"]:
@@ -1196,6 +1343,8 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect w
 def build(data_dir: Path, content_dir: Path, out: Path) -> Site:
     d = Data(data_dir, content_dir)
     d.issues = load_issues(content_dir)
+    global NAV
+    NAV = [(label, this_season_href(d) if label == "This Season" else href) for label, href in NAV]
     if out.exists():
         shutil.rmtree(out)
     (out / "assets").mkdir(parents=True)
@@ -1219,7 +1368,10 @@ def build(data_dir: Path, content_dir: Path, out: Path) -> Site:
     page_seasons_index(site)
     ordered = sorted(d.season)
     for i, yr in enumerate(ordered):
-        page_season(site, d.season[yr], ordered[i - 1] if i else None, ordered[i + 1] if i + 1 < len(ordered) else None)
+        nxt = ordered[i + 1] if i + 1 < len(ordered) else (d.current["season"] if d.current else None)
+        page_season(site, d.season[yr], ordered[i - 1] if i else None, nxt)
+    if d.current:
+        page_current_season(site)
     page_owners_index(site)
     for o in d.owners:
         page_owner(site, o)
