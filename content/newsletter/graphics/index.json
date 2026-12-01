@@ -48,7 +48,8 @@
       "first_used": "2026-week-11",
       "uses": [
         "2026-week-11",
-        "2026-week-12"
+        "2026-week-12",
+        "2026-week-13"
       ]
     },
     {
@@ -90,10 +91,8 @@
       "expression": "stunned",
       "alt": "The Clerk stunned, eyes wide, mouth open, arms hanging.",
       "good_for": "a blowout, a collapse, an upset",
-      "first_used": "2026-week-13",
-      "uses": [
-        "2026-week-13"
-      ]
+      "first_used": null,
+      "uses": []
     },
     {
       "id": "clerk_wince_ledger",
