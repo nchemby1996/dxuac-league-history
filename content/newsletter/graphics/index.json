@@ -58,8 +58,10 @@
       "expression": "correcting",
       "alt": "The Clerk with a red pen, drawing a red X.",
       "good_for": "a correction, a mistake, a lineup error",
-      "first_used": null,
-      "uses": []
+      "first_used": "2026-week-13",
+      "uses": [
+        "2026-week-13"
+      ]
     },
     {
       "id": "clerk_smug",
@@ -88,8 +90,10 @@
       "expression": "stunned",
       "alt": "The Clerk stunned, eyes wide, mouth open, arms hanging.",
       "good_for": "a blowout, a collapse, an upset",
-      "first_used": null,
-      "uses": []
+      "first_used": "2026-week-13",
+      "uses": [
+        "2026-week-13"
+      ]
     },
     {
       "id": "clerk_wince_ledger",
