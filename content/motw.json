@@ -578,6 +578,55 @@
    ],
    "total": 53.0
   },
+  "result": {
+   "home": "Ethan Hess",
+   "home_score": 137.2,
+   "away": "Luke Martin",
+   "away_score": 176.02,
+   "winner": "Luke Martin"
+  },
+  "method": "live"
+ },
+ {
+  "week": 13,
+  "pick": [
+   "Drew Martin",
+   "Ethan Hess"
+  ],
+  "teams": [
+   "The Fumbling Flounders",
+   "Sir they hit the second Bower"
+  ],
+  "records": [
+   "3-9",
+   "7-5"
+  ],
+  "seeds": [
+   11,
+   4
+  ],
+  "score": {
+   "stakes": 30.0,
+   "quality": 9.3,
+   "history": 11.1,
+   "streaks": 1,
+   "closeness": 8.8,
+   "total": 60.2,
+   "history_parts": {
+    "series": 4,
+    "closeness": 5.1,
+    "postseason": 2,
+    "title": 0,
+    "storyline": 0
+   }
+  },
+  "also_considered": {
+   "pair": [
+    "Luke Martin",
+    "Tanner Forrest"
+   ],
+   "total": 50.4
+  },
   "result": null,
   "method": "live"
  }
