@@ -4,7 +4,7 @@ The letter is J, so the target is John Barrows. The defending champion lost seve
 
 ### The top of the table
 
-Kyle Loy's *Etienne the lamb* is 9-3, the No. 1 seed and the only nine-win team, despite scoring the seventh-most points in the league. James Brooks's *Twiggity Twiggity* and Luke Martin's *DJ's Back* are 8-4, the No. 2 and No. 3 seeds. Then come three teams at 7-5: Ethan Hess holds the No. 4 seed on ESPN's tiebreakers over Tanner Forrest and Tanner Edwards. Forrest was the No. 1 seed after Week 10 and has lost two straight since. Seeds 1 through 4 got first-round byes in each of the last three seasons, and Week 13 replays Week 7 pair for pair: Luke against Forrest, Kyle against Edwards, Ethan against Drew Martin.
+Kyle Loy's *Etienne the lamb* is 9-3, the No. 1 seed and the only nine-win team, despite scoring the seventh-most points in the league. James Brooks's *Twiggity Twiggity* and Luke Martin's *DJ's Back* are 8-4, the No. 2 and No. 3 seeds. Then come three teams at 7-5: Ethan Hess holds the No. 4 seed on the tiebreakers over Tanner Forrest and Tanner Edwards. Forrest was the No. 1 seed after Week 10 and has lost two straight since. The top four seeds get first-round byes, and Week 13 replays Week 7 pair for pair: Luke against Forrest, Kyle against Edwards, Ethan against Drew Martin.
 
 ### The scoring
 
