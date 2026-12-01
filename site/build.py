@@ -186,6 +186,7 @@ class Data:
         self.coverage = load("coverage.json")
         self.storylines = load("storylines.json") if (data_dir / "storylines.json").exists() else []
         self.advanced = load("advanced_stats.json") if (data_dir / "advanced_stats.json").exists() else None
+        self.intra = load("intra_owner.json") if (data_dir / "intra_owner.json").exists() else None
         self.content_dir = content_dir
         self.owner = {o["owner_id"]: o for o in self.owners}
         self.season = {s["season"]: s for s in self.seasons}
@@ -854,6 +855,7 @@ def page_owner(site: Site, o: dict):
         stat_lab_link = (f'<p class="small" style="margin:-.5rem 0 1.5rem">{badge("Stat Lab", "primary")} Luck, Lineup IQ, win probability and positional DNA: '
                          f'<a href="{root}stat-lab/index.html#owner-{owner_slug(d, oid)}">see {e(o["name"])}\'s scouting card</a>.</p>')
     bio = d.content("owners", f"{oid}.md")
+    intra_html = owner_intra_html(d, root, oid)
     my_stories = [x for x in d.storylines if oid in (x.get("participating_owner_ids") or [])]
     stories_html = ('<div class="grid md-2" style="margin-top:1rem">' + "".join(story_card(d, root, x) for x in my_stories) + "</div>"
                     if my_stories else '<p class="muted" style="margin-top:1rem">No registered storylines yet.</p>')
@@ -865,7 +867,7 @@ def page_owner(site: Site, o: dict):
 {stat_lab_link}<section style="margin-bottom:1.5rem" aria-label="Owner biography">{('<div class="prose">' + bio + '</div>') if bio else placeholder('The ' + o['name'] + ' legacy profile')}</section>
 {tabs('owner', [('seasons', 'Seasons', seasons_html), ('h2h', 'Head-to-head', h2h_html), ('draft', 'Draft', draft_html),
                 ('records', f'Records ({len(rrows)})', records_html), ('trades', f'Trades ({len(my_trades)})', trades_html),
-                ('stories', f'Storylines ({len(my_stories)})', stories_html)])}"""
+                ('stories', f'Storylines ({len(my_stories)})', stories_html)] + ([('statlab', 'Stat Lab', intra_html)] if intra_html else []))}"""
     site.write(f"owners/{owner_slug(d, oid)}/index.html", o["name"], body, active="Owners",
                crumbs=[("Owners", "owners/index.html"), (o["name"], None)],
                description=f"{o['name']}: D.J.U.A.C. career record, seasons, head-to-head and draft history.")
@@ -909,6 +911,77 @@ Cross-era scoring records use indexes (score ÷ league average × 100) because 2
 Draft records use every season except 2018, when ESPN re-scored player points. Trade records cover 2018 onward.</p></div>
 {toc}{''.join(sections)}"""
     site.write("records/index.html", "Record Book", body, active="Record Book", crumbs=[("Record Book", None)])
+
+
+def owner_intra_html(d: "Data", root: str, oid: str) -> str:
+    """Stat Lab tab on an owner page: season trends, splits, rivalry breakdowns, player habits."""
+    f = d.intra
+    if not f or oid not in f["player_habits"]:
+        return ""
+    v = lambda x, k="num1": _sl_val(x, k)
+    sg = lambda x: fmt_signed(x, 2) if x is not None else "–"
+    # trends
+    tr = sorted((t for t in f["trends"] if t["owner_id"] == oid), key=lambda t: -t["season"])
+    trows = [f'<tr><td class="num">{season_link(root, t["season"]) if t["season"] in d.season else t["season"]}</td>'
+             f'<td class="num">{record_str(t["wins"], t["losses"], t["ties"])}</td><td class="num">{t["expected_wins"]:.1f}</td>'
+             f'<td class="num">{sg(t["luck"])}</td><td class="num">{v(t["avg_week_index"])}</td><td class="num">{v(t["volatility_sd"])}</td>'
+             f'<td class="num">{v(t.get("lineup_iq"))}</td><td class="num">{v(t.get("bench_left_pg"))}</td><td class="num">{sg(t.get("pop_pg"))}</td>'
+             f'<td class="num">{v(t.get("pickup_share"), "pct")}</td>'
+             + "".join(f'<td class="num">{v(t.get(f"pos_{p}_index"), "idx")}</td>' for p in ("QB", "RB", "WR", "TE")) + "</tr>" for t in tr]
+    sl = f["trend_slopes"].get(oid, {})
+    slope_bits = []
+    if sl.get("lineup_iq_per_season") is not None:
+        slope_bits.append(f'Lineup IQ {fmt_signed(sl["lineup_iq_per_season"], 2)} per season (2019 on)')
+    if sl.get("pop_per_season") is not None:
+        slope_bits.append(f'points vs projection {fmt_signed(sl["pop_per_season"], 2)}/g per season')
+    if sl.get("avg_index_per_season") is not None:
+        slope_bits.append(f'scoring index {fmt_signed(sl["avg_index_per_season"], 2)} per season (all seasons)')
+    trends = card("Season by season", table([("Season", "num"), ("W–L", "text"), ("xW", "num"), ("Luck", "num"), ("Index", "num"), ("Volatility", "num"),
+                                             ("Lineup IQ", "num"), ("Bench/g", "num"), ("Vs proj/g", "num"), ("Pickups", "num"),
+                                             ("QB", "num"), ("RB", "num"), ("WR", "num"), ("TE", "num")], trows),
+                  "Regular season. Lineup, projection, pickup and positional columns start in 2019. Positional columns: 100 = that season's league average."
+                  + (" Trend: " + "; ".join(slope_bits) + "." if slope_bits else ""), flush=True)
+    # splits
+    sp = [x for x in f["splits"] if x["owner_id"] == oid]
+    labels = list(dict.fromkeys(x["split"] for x in sp))
+    srows = []
+    for lab in labels:
+        c = next((x for x in sp if x["split"] == lab and x["scope"] == "career"), {"games": 0})
+        n = next((x for x in sp if x["split"] == lab and x["scope"] == "2026"), {"games": 0})
+        def cell(x):
+            return (f'{record_str(x["wins"], x["losses"], x["ties"])} <span class="muted small">({fmt_pct(x["win_pct"])}, luck {fmt_signed(x["luck"], 1)}, idx {x["avg_week_index"]:.0f})</span>'
+                    if x.get("games") else "–")
+        srows.append(f'<tr><td>{e(lab)}</td><td class="num">{cell(c)}</td><td class="num">{cell(n)}</td></tr>')
+    cur = d.current["season"] if d.current else 2026
+    splits = card("Situational splits", table([("Situation", "text"), ("Career 2007–2025", "none"), (str(cur), "none")], srows, sortable=False),
+                  "Regular season. Idx = average weekly score index. 'Winning record' uses each opponent's final record that season.", flush=True)
+    # rivalries
+    rv = sorted((r for r in f["rivalries"] if r["owner_id"] == oid), key=lambda r: r["opp_name"])
+    rrows = [f'<tr><td>{owner_link(d, root, r["opp_owner_id"])}</td><td class="num">{record_str(r["wins"], r["losses"], r["ties"])}</td>'
+             f'<td class="num">{sg(r["luck"])}</td><td class="num">{sg(r["avg_margin"])}</td><td class="num">{sg(r["plays_up"])}</td>'
+             f'<td class="num">{sg(r["opp_heater"])}</td><td class="num">{v(r.get("lineup_iq"))}</td><td class="num">{sg(r.get("pop_pg"))}</td>'
+             f'<td class="num">{sg(r.get("wins_over_projection"))}</td><td class="num">{r.get("upsets_won", 0) or 0}</td></tr>' for r in rv]
+    rivals = card("Rivalry breakdowns", table([("Opponent", "text"), ("W–L", "text"), ("Luck", "num"), ("Margin/g", "num"), ("Plays up", "num"),
+                                               ("Opp. heater", "num"), ("Lineup IQ", "num"), ("Vs proj/g", "num"), ("W over proj", "num"), ("Upsets", "num")], rrows),
+                  f"Regular season, 2007–{cur}, against today's owners. Plays up: this owner's weekly index in these games minus their own season average. "
+                  "Opp. heater: the same for the opponent. Lineup and projection columns cover 2019 on.", flush=True)
+    # habits
+    h = f["player_habits"][oid]
+    def lst(items, fmt):
+        return "<ol class='small sl-sup'>" + "".join(f"<li>{fmt(x)}</li>" for x in items) + "</ol>" if items else '<p class="small muted">None.</p>'
+    habits = (f'<div class="grid md-2">'
+              + card("Most started", lst(h["most_started"], lambda x: f'<strong>{e(x["player"])}</strong> · {x["starts"]} starts, {x["seasons"]} season{"s" if x["seasons"] != 1 else ""}, {fmt_pts(x["points"])} pts'),
+                     "Quarterbacks, running backs, receivers and tight ends, regular season, 2019 on.")
+              + card("Best pickups", lst(h["best_pickups"], lambda x: f'<strong>{e(x["player"])}</strong> ({x["season"]}) · {fmt_pts(x["points"])} pts in {x["starts"]} starts'),
+                     "Starter points from a player added off waivers or free agency, one season.")
+              + card("Loyalty", lst(h["loyal"], lambda x: f'<strong>{e(x["player"])}</strong> · started in {x["seasons"]} seasons ({x["starts"]} starts)'),
+                     "Players this owner has started in three or more seasons.")
+              + card("Benched blowups", lst(h["benched_blowups"], lambda x: f'<strong>{e(x["player"])}</strong> · {fmt_pts(x["points"])} on the bench, {x["season"]} week {x["week"]}'
+                                            + (f' ({x["result"]})' if x["result"] else "") + (" · <span class='sl-hot'>best lineup would have won</span>" if x["in_lineup_cost_loss"] else "")),
+                     f'{h["benched_blowup_count"]} times a benched player scored 25+; {h["benched_blowups_in_lineup_cost_losses"]} came in losses the best lineup would have won.')
+              + "</div>")
+    return (f'<div class="sl-stack">{trends}{splits}{rivals}</div><h3 style="margin-top:1.5rem">Player habits</h3>{habits}'
+            f'<p class="small" style="margin-top:1rem">League-wide comparisons: <a href="{root}stat-lab/index.html">the Stat Lab</a>.</p>')
 
 
 # ---------------------------------------------------------------------------- stat lab
@@ -1095,6 +1168,34 @@ def page_stat_lab(site: Site):
                                                                                              lambda g: ("W " if g["score"] > g["opp_score"] else "L ") + f'{fmt_pts(g["score"])}–{fmt_pts(g["opp_score"])}'])),
                f"Best possible lineup minus the lineup started, regular season, {lineup_span}.", flush=True)
 
+    # rivalry + split extremes from the intra-owner file
+    extremes = ""
+    if d.intra:
+        rv = [r for r in d.intra["rivalries"] if r["games"] >= 10]
+        def rlist(items, val):
+            return "<ol class='small sl-sup'>" + "".join(
+                f'<li><strong>{owner_link(d, root, r["owner_id"])}</strong> vs {owner_link(d, root, r["opp_owner_id"])}: {val(r)}</li>' for r in items) + "</ol>"
+        up = sorted(rv, key=lambda r: -r["plays_up"])[:5]
+        iq = sorted((r for r in rv if (r.get("lineup_games") or 0) >= 6 and r.get("lineup_iq") is not None), key=lambda r: r["lineup_iq"])[:5]
+        lucky = sorted(rv, key=lambda r: -r["luck"])[:5]
+        spl = {(x["owner_id"], x["split"]): x for x in d.intra["splits"] if x["scope"] == "career"}
+        swing = []
+        for o in by_scope["career"]:
+            aw, al = spl.get((o["owner_id"], "After a win")), spl.get((o["owner_id"], "After a loss"))
+            f1, f2 = spl.get((o["owner_id"], "First half of the season")), spl.get((o["owner_id"], "Second half of the season"))
+            if aw and al and aw["games"] and al["games"]:
+                swing.append((o, aw["win_pct"] - al["win_pct"], aw, al, f2["win_pct"] - f1["win_pct"], f1, f2))
+        bounce = sorted(swing, key=lambda x: x[1])[:5]
+        late = sorted(swing, key=lambda x: -x[4])[:5]
+        extremes = f"""<section id="rivalries" style="margin-top:2rem"><h2>Rivalries and situations</h2>
+<p class="small muted">Regular season, 2007–{cur}, today's owners, pairs with 10+ meetings. Per-owner detail is on each owner's page, Stat Lab tab.</p>
+<div class="grid md-3">
+{card("Plays up for this one", rlist(up, lambda r: f'{fmt_signed(r["plays_up"], 1)} index vs own average ({record_str(r["wins"], r["losses"], r["ties"])})'), "Weekly index in these games minus the owner's own season average.")}
+{card("Worst lineups in a matchup", rlist(iq, lambda r: f'Lineup IQ {r["lineup_iq"]:.1f} in {r["lineup_games"]} games'), "Lowest Lineup IQ against one opponent, 2019 on, 6+ games.")}
+{card("Luckiest matchups", rlist(lucky, lambda r: f'{fmt_signed(r["luck"], 2)} wins of luck ({record_str(r["wins"], r["losses"], r["ties"])})'), "Wins minus all-play expected wins, in these games only.")}
+{card("Best bounce-back", "<ol class='small sl-sup'>" + "".join(f'<li><strong>{owner_link(d, root, o["owner_id"])}</strong>: {fmt_pct(al["win_pct"])} after a loss, {fmt_pct(aw["win_pct"])} after a win</li>' for o, _, aw, al, *_ in bounce) + "</ol>", "Win percentage the week after a loss vs the week after a win, career.")}
+{card("Second-half risers", "<ol class='small sl-sup'>" + "".join(f'<li><strong>{owner_link(d, root, o["owner_id"])}</strong>: {fmt_pct(f1["win_pct"])} first half, {fmt_pct(f2["win_pct"])} second half</li>' for o, _, _, _, _, f1, f2 in late) + "</ol>", "Win percentage by half of the regular season, career.")}
+</div></section>"""
     cal = a["win_prob_model"]["calibration"]
     cal_rows = [f'<tr><td>{e(c["bucket"])}</td><td class="num">{c["games"]}</td><td class="num">{c["mean_win_prob"] * 100:.0f}%</td><td class="num">{c["actual_win_rate"] * 100:.0f}%</td></tr>' for c in cal]
     method = card("Does the win-probability model work?", table([("Win prob", "text"), ("Games", "num"), ("Predicted", "num"), ("Actual", "num")], cal_rows, sortable=False),
@@ -1111,7 +1212,7 @@ def page_stat_lab(site: Site):
       '</ul>'))
     toc = '<nav class="toc" aria-label="Stat Lab sections">' + "".join(
         f'<a class="badge badge-outline" href="#{h}">{e(t)}</a>' for h, t in
-        [("leaderboards", "Leaderboards"), ("scouting", "Scouting cards"), ("hall", "Upsets and bench disasters"), ("method", "Method")]) + "</nav>"
+        [("leaderboards", "Leaderboards"), ("scouting", "Scouting cards")] + ([("rivalries", "Rivalries and situations")] if d.intra else []) + [("hall", "Upsets and bench disasters"), ("method", "Method")]) + "</nav>"
     body = f"""<div class="page-head"><div class="kicker">Next Gen</div><h1>The Stat Lab</h1>
 <p class="lede">Ignore the standings for a minute. The Ledger checked who's been lucky, who sets bad lineups, who wins when ESPN says they shouldn't, and where each team gets its points.
 Covers the 12 active owners: career figures from the archive, plus {cur}{f' through Week {wk}' if wk else ' so far'}.</p></div>
@@ -1124,6 +1225,7 @@ Lineup IQ, projections, win probability and positional DNA use {lineup_span}: be
 <section id="scouting" style="margin-top:2rem"><h2>Scouting cards</h2>
 <p class="small muted">Superlatives compare the 12 active owners on career numbers.</p>
 <div class="grid md-2">{''.join(cards)}</div></section>
+{extremes}
 <section id="hall" style="margin-top:2rem"><h2>Upsets and bench disasters</h2><div class="grid md-2">{ups}{ben}</div></section>
 <section id="method" style="margin-top:2rem"><h2>Method</h2><div class="grid md-2">{method}
 {defs}</div></section>"""
