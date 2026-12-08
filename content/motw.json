@@ -627,6 +627,55 @@
    ],
    "total": 50.4
   },
+  "result": {
+   "home": "Drew Martin",
+   "home_score": 122.96,
+   "away": "Ethan Hess",
+   "away_score": 74.84,
+   "winner": "Drew Martin"
+  },
+  "method": "live"
+ },
+ {
+  "week": 14,
+  "pick": [
+   "Tanner Edwards",
+   "Drew Martin"
+  ],
+  "teams": [
+   "Kitties and  Samsquanches",
+   "The Fumbling Flounders"
+  ],
+  "records": [
+   "7-6",
+   "4-9"
+  ],
+  "seeds": [
+   6,
+   11
+  ],
+  "score": {
+   "stakes": 30.0,
+   "quality": 14.0,
+   "history": 11.3,
+   "streaks": 0,
+   "closeness": 9.3,
+   "total": 64.6,
+   "history_parts": {
+    "series": 4,
+    "closeness": 5.3,
+    "postseason": 2,
+    "title": 0,
+    "storyline": 0
+   }
+  },
+  "also_considered": {
+   "pair": [
+    "Josh Book",
+    "Nate Hemby"
+   ],
+   "total": 48.1
+  },
   "result": null,
   "method": "live"
  }

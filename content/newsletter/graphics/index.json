@@ -81,8 +81,10 @@
       "expression": "stamping",
       "alt": "The Clerk wincing, holding a red rubber stamp and a blank tag.",
       "good_for": "a ruling, a verdict, a record stamped",
-      "first_used": null,
-      "uses": []
+      "first_used": "2026-week-14",
+      "uses": [
+        "2026-week-14"
+      ]
     },
     {
       "id": "clerk_stunned",
@@ -91,8 +93,10 @@
       "expression": "stunned",
       "alt": "The Clerk stunned, eyes wide, mouth open, arms hanging.",
       "good_for": "a blowout, a collapse, an upset",
-      "first_used": null,
-      "uses": []
+      "first_used": "2026-week-14",
+      "uses": [
+        "2026-week-14"
+      ]
     },
     {
       "id": "clerk_wince_ledger",
