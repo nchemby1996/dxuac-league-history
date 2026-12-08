@@ -93,10 +93,8 @@
       "expression": "stamping",
       "alt": "The Clerk wincing, holding a red rubber stamp and a blank tag.",
       "good_for": "a ruling, a verdict, a record stamped",
-      "first_used": "2026-week-14",
-      "uses": [
-        "2026-week-14"
-      ]
+      "first_used": null,
+      "uses": []
     },
     {
       "id": "clerk_stunned",
@@ -105,6 +103,18 @@
       "expression": "stunned",
       "alt": "The Clerk stunned, eyes wide, mouth open, arms hanging.",
       "good_for": "a blowout, a collapse, an upset",
+      "first_used": "2026-week-14",
+      "uses": [
+        "2026-week-14"
+      ]
+    },
+    {
+      "id": "clerk_swap",
+      "character": "clerk",
+      "file": "clerk/clerk_swap.png",
+      "expression": "swapping chairs",
+      "alt": "The Clerk, deadpan, arms crossed, swapping two plain chairs.",
+      "good_for": "two owners trading places, a reversal, a swap in the standings",
       "first_used": "2026-week-14",
       "uses": [
         "2026-week-14"
@@ -151,7 +161,8 @@
       "good_for": "lore: the Golden Shitter, bottom of the table",
       "first_used": "2026-week-11",
       "uses": [
-        "2026-week-11"
+        "2026-week-11",
+        "2026-week-14"
       ]
     },
     {
@@ -181,8 +192,10 @@
       "expression": "alarmed",
       "alt": "The target emblem with a small shocked face.",
       "good_for": "the target is in trouble",
-      "first_used": null,
-      "uses": []
+      "first_used": "2026-week-14",
+      "uses": [
+        "2026-week-14"
+      ]
     },
     {
       "id": "reticle_asleep",
