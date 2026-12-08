@@ -65,6 +65,18 @@
       ]
     },
     {
+      "id": "clerk_shopping",
+      "character": "clerk",
+      "file": "clerk/clerk_shopping.png",
+      "expression": "loaded with shopping",
+      "alt": "The Clerk, deadpan, holding a box with shopping bags hanging from both arms.",
+      "good_for": "a trading spree, a busy week of roster moves, a team that shopped",
+      "first_used": "2026-week-14",
+      "uses": [
+        "2026-week-14"
+      ]
+    },
+    {
       "id": "clerk_smug",
       "character": "clerk",
       "file": "clerk/clerk_smug.png",
