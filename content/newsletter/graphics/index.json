@@ -61,7 +61,8 @@
       "good_for": "a correction, a mistake, a lineup error",
       "first_used": "2026-week-13",
       "uses": [
-        "2026-week-13"
+        "2026-week-13",
+        "2026-week-15"
       ]
     },
     {
@@ -83,8 +84,10 @@
       "expression": "smug",
       "alt": "The Clerk with his arms crossed and a smug half-smile.",
       "good_for": "a favorite holds, a good week, told you so",
-      "first_used": null,
-      "uses": []
+      "first_used": "2026-week-15",
+      "uses": [
+        "2026-week-15"
+      ]
     },
     {
       "id": "clerk_stamp",
@@ -105,7 +108,8 @@
       "good_for": "a blowout, a collapse, an upset",
       "first_used": "2026-week-14",
       "uses": [
-        "2026-week-14"
+        "2026-week-14",
+        "2026-week-15"
       ]
     },
     {
@@ -194,7 +198,8 @@
       "good_for": "the target is in trouble",
       "first_used": "2026-week-14",
       "uses": [
-        "2026-week-14"
+        "2026-week-14",
+        "2026-week-15"
       ]
     },
     {
