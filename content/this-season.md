@@ -1,6 +1,6 @@
 ## Through Week 14 (updated Dec. 15)
 
-The first round of the playoffs is done. The letter is J, so the target is John Barrows, and the defending champion is out: he lost 137.18-130.56 to Tyler Harris with his best possible lineup, 130.56, on the field. The bracket doesn't reseed, so the quarterfinals are set: Kyle Loy against Nate Hemby, Tanner Forrest against Jesse Christman, James Brooks against Tanner Edwards and Luke Martin against Tyler Harris.
+The first round of the playoffs is done. The letter is J, so the target is John Barrows, and the defending champion is out: he lost 137.18-130.56 to Tyler Harris. The bracket doesn't reseed, so the quarterfinals are set: Kyle Loy against Nate Hemby, Tanner Forrest against Jesse Christman, James Brooks against Tanner Edwards and Luke Martin against Tyler Harris.
 
 ### Round one
 
