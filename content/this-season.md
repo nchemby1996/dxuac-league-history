@@ -1,25 +1,21 @@
-## Through Week 13 (updated Dec. 8)
+## Through Week 14 (updated Dec. 15)
 
-The regular season is over. The letter is J, so the target is John Barrows, and the defending champion enters the postseason 5-8 as the No. 10 seed. All 12 teams are in the bracket, which runs four one-week rounds, and the letter doesn't change hands until the title game.
+Round one of the bracket is done, and the target is gone. The letter is J, so the target was John Barrows, and the defending champion lost 137.18-130.56 to Tyler Harris and was out after one game. He now plays Drew Martin in the consolation bracket, and the Golden Shitter goes to last place in the postseason. The bracket doesn't reseed, so the quarterfinals are set: Kyle Loy plays Nate Hemby, Tanner Forrest plays Jesse Christman, James Brooks plays Tanner Edwards, and Luke Martin plays Tyler Harris.
 
-### The top of the table
+### Round one
 
-Kyle Loy's *Etienne the lamb* finished 10-3 and is the No. 1 seed. In 14 seasons before this one he never won more than seven games or seeded higher than fourth, and he closed this one out by beating Tanner Edwards 151.10-148.90. Luke Martin's *DJ's Back*, James Brooks's *Twiggity Twiggity* and Tanner Forrest's *DEAN* are all 8-5 and take seeds two through four, which comes with a first-round bye. Forrest was the No. 1 seed after Week 10, lost two straight, then made two trades and scored 178.94 to climb back into the top four.
+Two lower seeds and two higher ones won. Nate Hemby, the No. 9 seed, beat Josh Book 188.14-87.92, and Jesse Christman, the No. 12 seed at 3-10, beat Ethan Hess 148.64-124.64, which makes him the second No. 12 to win a first-round game since the bracket went to 12 teams in 2021, after Kyle Loy in 2023. Tanner Edwards, No. 6, beat Drew Martin 195.58-157.06, and Tyler Harris, No. 7, got past Barrows.
 
 ### The scoring
 
-Luke Martin led the regular season with 2,121.12 points, and his 246.58 in Week 10 is still the highest score anyone has posted this season. Forrest's 178.94 was the best of Week 13. Ethan Hess needed a win to keep a bye and scored 74.84, the lowest score of the season, which dropped him from No. 4 to No. 5.
+Nate's 188.14 is his best score of the season by 30.12 points, and his 100.22-point margin is the biggest in a winners-bracket game since 2021, passing the 94.5 Edwards won by over Drew in 2023. Edwards's 195.58 is the seventh-highest score of the season, and a week after leaving Bryce Young on his bench he started him for 41.18. Luke Martin's 246.58 in Week 10 is still the highest score anyone has posted. Ethan Hess lost with 47.1 from Jaxon Smith-Njigba, his third straight loss.
+
+### The top of the bracket
+
+Kyle Loy's *Etienne the lamb* finished the regular season 10-3 as the No. 1 seed, and Luke Martin's *DJ's Back*, James Brooks's *Twiggity Twiggity* and Tanner Forrest's *DEAN*, all 8-5, took seeds two through four. The top four seeds get first-round byes. Luke led the league with 2,121.12 points, and Forrest and Jesse, who traded players on Dec. 3, now play each other.
 
 ### The wrong end
 
-Jesse Christman ended a seven-game losing streak in Week 13 and still finished 3-10, the No. 12 seed. Drew Martin is 4-9 and No. 11. The Golden Shitter goes by postseason finish, so nothing is engraved yet.
-
-### A record changes hands, then a turnaround
-
-Josh Book lost the last seven regular-season games of 2025 and the first five of 2026. That 12-game regular-season losing streak is the longest in league history, one more than John Barrows's 11 in 2013-14. Josh then won six of his last eight and finished 6-7, the No. 8 seed.
-
-### The first round
-
-Josh Book plays Nate Hemby, Ethan Hess plays Jesse Christman, Tanner Edwards plays Drew Martin, and Tyler Harris plays John Barrows. A loss ends the title run. The bracket doesn't reseed: the winners meet Kyle Loy, Tanner Forrest, James Brooks and Luke Martin, in that order.
+Josh Book lost the last seven regular-season games of 2025 and the first five of 2026, a 12-game regular-season losing streak that is the longest in league history. He won six of his last eight and made the bracket as the No. 8 seed, then scored 87.92 in round one. Drew Martin, the No. 11 seed at 4-9, lost with the third-best score of the round. The consolation games are Ethan Hess against Josh and Barrows against Drew.
 
 Every week's issue is in [the newsletter archive](../newsletter/index.html).
