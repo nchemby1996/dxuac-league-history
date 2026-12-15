@@ -676,6 +676,55 @@
    ],
    "total": 48.1
   },
+  "result": {
+   "home": "Tanner Edwards",
+   "home_score": 195.58,
+   "away": "Drew Martin",
+   "away_score": 157.06,
+   "winner": "Tanner Edwards"
+  },
+  "method": "live"
+ },
+ {
+  "week": 15,
+  "pick": [
+   "Luke Martin",
+   "Tyler Harris"
+  ],
+  "teams": [
+   "DJ's Back",
+   "Bands Emeka Dance"
+  ],
+  "records": [
+   "8-5",
+   "6-7"
+  ],
+  "seeds": [
+   2,
+   7
+  ],
+  "score": {
+   "stakes": 28.1,
+   "quality": 17.1,
+   "history": 24.4,
+   "streaks": 0,
+   "closeness": 5.9,
+   "total": 75.5,
+   "history_parts": {
+    "series": 4,
+    "closeness": 6.4,
+    "postseason": 6,
+    "title": 8,
+    "storyline": 0
+   }
+  },
+  "also_considered": {
+   "pair": [
+    "Tanner Forrest",
+    "Jesse Christman"
+   ],
+   "total": 68.0
+  },
   "result": null,
   "method": "live"
  }
