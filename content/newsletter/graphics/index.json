@@ -83,10 +83,8 @@
       "expression": "smug",
       "alt": "The Clerk with his arms crossed and a smug half-smile.",
       "good_for": "a favorite holds, a good week, told you so",
-      "first_used": "2026-week-15",
-      "uses": [
-        "2026-week-15"
-      ]
+      "first_used": null,
+      "uses": []
     },
     {
       "id": "clerk_stamp",
@@ -107,8 +105,7 @@
       "good_for": "a blowout, a collapse, an upset",
       "first_used": "2026-week-14",
       "uses": [
-        "2026-week-14",
-        "2026-week-15"
+        "2026-week-14"
       ]
     },
     {
@@ -197,8 +194,7 @@
       "good_for": "the target is in trouble",
       "first_used": "2026-week-14",
       "uses": [
-        "2026-week-14",
-        "2026-week-15"
+        "2026-week-14"
       ]
     },
     {
