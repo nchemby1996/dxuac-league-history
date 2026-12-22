@@ -1383,6 +1383,11 @@ def issue_headline(i: dict) -> str:
 NL_REFERENCE = re.compile(r"results|standings|bracket|at a glance|the slate", re.I)
 
 
+# Issues before this one keep the layout they were published in, so the archive shows how The Ledger evolved.
+# Their styles are the .nl-classic block in style.css.
+STRUCTURED_FROM = (2026, 16)
+
+
 def structure_issue(body: str) -> tuple[str, str, str]:
     """Give an issue's flat HTML a structure at build time, so the weekly content files stay as they are.
 
@@ -1438,7 +1443,24 @@ def page_newsletter_index(site: Site):
                description="The Ledger's weekly D.J.U.A.C. newsletter archive.")
 
 
+def page_newsletter_issue_classic(site: Site, i: dict, newer, older):
+    """The original single-column issue page (2026 Weeks 11 to 15)."""
+    nav = ""
+    if older:
+        nav += f'<a href="../{e(older["slug"])}/index.html">← Week {older["week"]}</a>'
+    nav += '<a href="../index.html">All issues</a>'
+    if newer:
+        nav += f'<a href="../{e(newer["slug"])}/index.html">Week {newer["week"]} →</a>'
+    body = f"""<div class="nl-classic"><div class="page-head"><div class="kicker">The Ledger · Week {i["week"]} · {e(i["date_label"])}</div><h1>{e(i["title"])}</h1></div>
+<article>{i["body"]}</article>
+<p class="small" style="display:flex;gap:1.5rem;margin-top:1.5rem">{nav}</p></div>"""
+    site.write(f"newsletter/{i['slug']}/index.html", f"Week {i['week']}: {i['title']}", body, active="Newsletter",
+               crumbs=[("Newsletter", "newsletter/index.html"), (f"Week {i['week']}", None)], description=i["summary"])
+
+
 def page_newsletter_issue(site: Site, i: dict, newer, older):
+    if (i["season"], i["week"]) < STRUCTURED_FROM:
+        return page_newsletter_issue_classic(site, i, newer, older)
     def link(x, label):
         return (f'<a href="../{e(x["slug"])}/index.html"><span class="meta">{label}</span>{e(issue_headline(x))}</a>' if x else "<span></span>")
     pager = (f'<nav class="pager pager-issues" aria-label="Issues">{link(older, "← Week " + str(older["week"]) if older else "")}'
