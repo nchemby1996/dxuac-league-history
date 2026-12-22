@@ -127,7 +127,7 @@
     if (!loading) {
       loading = [];
       var s = document.createElement("script");
-      s.src = ROOT + "assets/search-index.js";
+      s.src = ROOT + "assets/search-index.js?v=" + (doc.getAttribute("data-search-v") || "");
       s.onload = function () { index = window.DJUAC_SEARCH || []; loading.forEach(function (f) { f(index); }); };
       document.head.appendChild(s);
     }
