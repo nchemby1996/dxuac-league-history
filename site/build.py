@@ -11,6 +11,7 @@ per season or per owner, so a new season is: export -> copy into data/ -> build.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -267,6 +268,8 @@ ICON_TROPHY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 class Site:
     def __init__(self, d: Data, out: Path):
         self.d, self.out, self.pages = d, out, []
+        # Content hash on each asset link: a page never renders with a stylesheet or script cached from an older deploy.
+        self.v = {n: hashlib.sha256((out / "assets" / n).read_bytes()).hexdigest()[:10] for n in ("style.css", "app.js", "search-index.js")}
 
     def write(self, rel_path: str, title: str, body: str, active: str | None = None,
               crumbs: list[tuple[str, str | None]] | None = None, description: str = ""):
@@ -291,7 +294,7 @@ class Site:
             crumb_html = f'<nav class="breadcrumb" aria-label="Breadcrumb"><ol>{"".join(parts)}</ol></nav>'
         last = self.d.meta["last_season"]
         doc = f"""<!DOCTYPE html>
-<html lang="en" data-root="{root}">
+<html lang="en" data-root="{root}" data-search-v="{self.v["search-index.js"]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -299,7 +302,7 @@ class Site:
 <meta name="description" content="{e(description or 'The Official League Archives of the D.J.U.A.C. fantasy football league, ' + str(self.d.meta['first_season']) + '–' + str(last) + '.')}">
 <meta name="color-scheme" content="light dark">
 <script>(function(){{var d=document.documentElement;d.classList.add("js");try{{var t=localStorage.getItem("djuac-theme");if(t)d.setAttribute("data-theme",t);}}catch(e){{}}}})();</script>
-<link rel="stylesheet" href="{root}assets/style.css">
+<link rel="stylesheet" href="{root}assets/style.css?v={self.v["style.css"]}">
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#FFE14D">
 <meta property="og:site_name" content="D.J.U.A.C. Official League Archives">
@@ -332,7 +335,7 @@ class Site:
   <ul class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Results"></ul>
   <div class="cmdk-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
 </dialog>
-<script src="{root}assets/app.js" defer></script>
+<script src="{root}assets/app.js?v={self.v["app.js"]}" defer></script>
 </body>
 </html>
 """
