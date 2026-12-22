@@ -24,9 +24,9 @@
     });
   }
 
-  /* tabs (WAI-ARIA tabs pattern, hash-linked) ---------------------------- */
+  /* tabs (WAI-ARIA tabs pattern, hash-linked, can be nested) ------------- */
   Array.prototype.forEach.call(document.querySelectorAll("[data-tabs]"), function (root) {
-    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    var tabs = Array.prototype.slice.call(root.firstElementChild.querySelectorAll('[role="tab"]'));
     function select(tab, focus) {
       tabs.forEach(function (t) {
         var on = t === tab;
@@ -37,6 +37,7 @@
       });
       if (focus) tab.focus();
     }
+    tabs.forEach(function (t) { t.selectTab = function () { select(t); }; });
     tabs.forEach(function (tab, i) {
       tab.addEventListener("click", function () {
         select(tab);
@@ -51,9 +52,35 @@
         if (j !== null) { e.preventDefault(); select(tabs[j], true); }
       });
     });
-    var fromHash = tabs.filter(function (t) { return "#" + t.getAttribute("aria-controls") === location.hash; })[0];
-    select(fromHash || tabs[0]);
+    select(tabs[0]);
   });
+
+  /* a link to anything inside a closed tab or fold opens it first */
+  function reveal() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var target = id && document.getElementById(id);
+    if (!target) return;
+    var hidden = false;
+    for (var n = target; n && n !== document.body; n = n.parentElement) {
+      if (n.getAttribute("role") === "tabpanel") {
+        var tab = document.getElementById(n.getAttribute("aria-labelledby"));
+        if (tab && tab.selectTab) { hidden = hidden || n.hidden; tab.selectTab(); }
+      }
+      if (n.tagName === "DETAILS" && !n.open) { n.open = true; hidden = true; }
+    }
+    if (hidden) (target.getAttribute("role") === "tabpanel" ? target.parentElement : target).scrollIntoView();
+  }
+  reveal();
+  window.addEventListener("hashchange", reveal);
+
+  /* "All pages" menu: close on Escape or a click elsewhere --------------- */
+  var menu = document.querySelector("[data-nav-all]");
+  if (menu) {
+    document.addEventListener("click", function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
+    });
+  }
 
   /* sortable tables ------------------------------------------------------ */
   Array.prototype.forEach.call(document.querySelectorAll("table.sortable"), function (table) {

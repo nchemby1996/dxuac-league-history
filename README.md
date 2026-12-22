@@ -21,6 +21,9 @@ top performances, draft board, trades from 2018), Owners (index + one per owner:
 seasons, head-to-head, draft, records held, trades), Record Book, Head-to-Head matrix,
 Search (also Ctrl/⌘-K on every page), About/Methodology.
 
+Navigation is set by `NAV_GROUPS` and `NAV_PRIMARY` in `site/build.py`: seven pages in the bar on desktop, two on phones,
+and every page under "All pages".
+
 ## Rebuilding
 
 1. In the private data repo (`dxuac-league-history-data`), regenerate analytics if needed, then export:

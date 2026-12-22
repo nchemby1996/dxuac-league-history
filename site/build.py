@@ -27,11 +27,16 @@ REPO = HERE.parent
 PLACEHOLDER = "In the works"
 SITE_URL = "https://nchemby1996.github.io/dxuac-league-history/"
 
-NAV = [("Home", "index.html"), ("Champions", "champions/index.html"), ("Seasons", "seasons/index.html"),
-       ("Owners", "owners/index.html"), ("Record Book", "records/index.html"), ("Stat Lab", "stat-lab/index.html"),
-       ("Head-to-Head", "head-to-head/index.html"), ("Storylines", "storylines/index.html"),
-       ("Newsletter", "newsletter/index.html"), ("This Season", "this-season/index.html"), ("Lore", "lore/index.html"),
-       ("About", "about/index.html")]
+# Main navigation: PRIMARY shows in the bar (the first NAV_PHONE of them on phones); "All pages" lists every group.
+NAV_GROUPS = [
+    ("Now", [("This Season", "this-season/index.html"), ("Newsletter", "newsletter/index.html")]),
+    ("Archive", [("Seasons", "seasons/index.html"), ("Champions", "champions/index.html"), ("Owners", "owners/index.html")]),
+    ("Numbers", [("Record Book", "records/index.html"), ("Stat Lab", "stat-lab/index.html"), ("Head-to-Head", "head-to-head/index.html")]),
+    ("Stories", [("Storylines", "storylines/index.html"), ("Lore", "lore/index.html"), ("About", "about/index.html")]),
+]
+NAV = [("Home", "index.html")] + [item for _, items in NAV_GROUPS for item in items]
+NAV_PRIMARY = ["This Season", "Newsletter", "Seasons", "Champions", "Owners", "Record Book", "Stat Lab"]
+NAV_PHONE = 2
 
 
 def e(value) -> str:
@@ -267,9 +272,16 @@ class Site:
               crumbs: list[tuple[str, str | None]] | None = None, description: str = ""):
         depth = rel_path.count("/")
         root = "../" * depth
-        nav = "".join(
-            f'<li><a href="{root}{href}"{" aria-current=\"page\"" if label == active else ""}>{e(label)}</a></li>'
-            for label, href in NAV)
+        hrefs = dict(NAV)
+        def nav_item(label, cls=""):
+            cur = ' aria-current="page"' if label == active else ""
+            return f'<li{cls}><a href="{root}{hrefs[label]}"{cur}>{e(label)}</a></li>'
+        nav = "".join(nav_item(label, "" if i < NAV_PHONE else ' class="nav-wide"') for i, label in enumerate(NAV_PRIMARY))
+        groups = "".join(f'<div><p class="nav-group">{e(g)}</p><ul>{"".join(nav_item(label) for label, _ in items)}</ul></div>'
+                         for g, items in NAV_GROUPS)
+        # mark "All pages" as current when the active page has no visible link of its own in the bar
+        in_menu = "" if active in (None, "Home") or active in NAV_PRIMARY[:NAV_PHONE] else (
+            " has-current-phone" if active in NAV_PRIMARY else " has-current")
         crumb_html = ""
         if crumbs:
             parts = [f'<li><a href="{root}index.html">Home</a></li>']
@@ -304,7 +316,8 @@ class Site:
     <a class="search-btn" href="{root}search/index.html" data-open-search>{ICON_SEARCH}<span class="label">Search</span><kbd>Ctrl K</kbd></a>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme">{ICON_SUN}{ICON_MOON}</button>
   </div>
-  <nav class="nav" aria-label="Main"><div class="container"><ul>{nav}</ul></div></nav>
+  <nav class="nav" aria-label="Main"><div class="container nav-row"><ul class="nav-bar">{nav}</ul>
+  <details class="nav-all{in_menu}" data-nav-all><summary>All pages</summary><div class="nav-panel">{groups}</div></details></div></nav>
 </header>
 <main id="main" tabindex="-1"><div class="container">
 {crumb_html}
@@ -348,6 +361,34 @@ def placeholder(what: str) -> str:
             f'<p>{e(what)} is still being written. The Ledger only publishes what it can prove. Everything else on this page comes straight from the data.</p></div>')
 
 
+def how_to_read(text: str) -> str:
+    """Method note for a page, folded so it doesn't sit between the title and the content."""
+    return f'<details class="fold note"><summary>How to read this page</summary><p>{text}</p></details>'
+
+
+def section_head(hid: str, title: str, desc: str = "", link: str = "") -> str:
+    """Major section opener: heavy rule, heading, optional one-line description and a link to the full page."""
+    return (f'<div class="section-head"><div><h2 id="{hid}">{title}</h2>' + (f'<p class="section-desc">{desc}</p>' if desc else "")
+            + "</div>" + (f'<p class="section-link">{link}</p>' if link else "") + "</div>")
+
+
+def story_html(story: str, shown: int = 3) -> str:
+    """A narrative: the first `shown` blocks, the rest behind "Keep reading". A closing heading + list
+    ("By the numbers", "Career at a glance") moves to a side column, where it can be scanned."""
+    blocks = [b for b in story.split("\n") if b.strip()]
+    aside = ""
+    if len(blocks) > 3 and blocks[-1].startswith("<ul>") and re.match(r"<h[34]>", blocks[-2]):
+        aside = f'<aside class="glance">{blocks[-2]}{blocks[-1]}</aside>'
+        blocks = blocks[:-2]
+    while shown > 1 and re.match(r"<h[2-4]>", blocks[min(shown, len(blocks)) - 1]):
+        shown -= 1  # never leave a heading as the last visible line
+    head, rest = blocks[:shown], blocks[shown:]
+    if len(rest) < 2:
+        head, rest = blocks, []
+    more = f'<details class="fold keep-reading"><summary>Keep reading</summary>{"".join(rest)}</details>' if rest else ""
+    return f'<div class="story{" has-aside" if aside else ""}"><div class="prose">{"".join(head)}{more}</div>{aside}</div>'
+
+
 def table(headers: list[tuple[str, str]], rows: list[str], caption: str = "", sortable=True, cls="") -> str:
     """headers: (label, kind) kind in {'text','num','none'}; rows: prebuilt <tr> strings."""
     ths = []
@@ -357,18 +398,19 @@ def table(headers: list[tuple[str, str]], rows: list[str], caption: str = "", so
         ths.append(f'<th scope="col"{num}{sort}>{label}</th>')
     cap = f"<caption>{caption}</caption>" if caption else ""
     classes = " ".join(c for c in ("sortable" if sortable else "", cls) if c)
-    return (f'<div class="table-wrap"><table class="{classes}">{cap}<thead><tr>{"".join(ths)}</tr></thead>'
+    tall = " tall" if len(rows) > 40 else ""  # only very long tables scroll inside their own box
+    return (f'<div class="table-wrap{tall}"><table class="{classes}">{cap}<thead><tr>{"".join(ths)}</tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
-def expandable(headers, rows: list[str], shown: int = 5, sortable=False) -> str:
+def expandable(headers, rows: list[str], shown: int = 5, sortable=False, cls="") -> str:
     """A leaderboard table that shows `shown` rows and expands to all rows on click."""
     if len(rows) <= shown:
-        return table(headers, rows, sortable=sortable)
+        return table(headers, rows, sortable=sortable, cls=cls)
     marked = [r if i < shown else r.replace("<tr>", '<tr class="row-more">', 1) for i, r in enumerate(rows)]
     btn = (f'<button type="button" class="expand-btn" data-expand aria-expanded="false" '
            f'data-more="Show top {len(rows)}" data-less="Show top {shown}">Show top {len(rows)}</button>')
-    return f'<div class="expandable">{table(headers, marked, sortable=sortable)}{btn}</div>'
+    return f'<div class="expandable">{table(headers, marked, sortable=sortable, cls=cls)}{btn}</div>'
 
 
 def tabs(prefix: str, panels: list[tuple[str, str, str]]) -> str:
@@ -457,13 +499,18 @@ def page_home(site: Site):
         loser = tg["away"] if winner is tg["home"] else tg["home"]
         tg_line = f'Beat {e(d.name(loser["owner_id"]))} {fmt_pts(winner["score"])}–{fmt_pts(loser["score"])} in the title game.'
     root = ""
-    latest_html = ""
+    latest_html = hero_cta = ""
     if getattr(d, "issues", None):
         li = d.issues[0]
-        latest_html = (f'<section style="margin-top:2rem" aria-labelledby="latest-title"><div class="kicker">Latest from The Ledger</div>'
-                       f'<h2 id="latest-title">{e(li["title"])}</h2><p class="lede">{e(li["summary"])}</p>'
-                       f'<p class="small"><a href="newsletter/{e(li["slug"])}/index.html">Read Week {li["week"]} →</a> · '
-                       f'<a href="newsletter/index.html">All issues</a> · <a href="{this_season_href(d)}">The season so far</a></p></section>')
+        hero_cta = f'<a class="btn" href="newsletter/{e(li["slug"])}/index.html">Read the Week {li["week"]} Ledger</a>'
+        older = "".join(f'<li><a href="newsletter/{e(i["slug"])}/index.html"><span class="meta">Week {i["week"]}</span>{e(issue_headline(i))}</a></li>'
+                        for i in d.issues[1:4])
+        latest_html = f"""<section class="section lead" aria-labelledby="latest-title">
+  <div><div class="kicker">Latest from The Ledger · Week {li["week"]}</div>
+  <h2 id="latest-title"><a href="newsletter/{e(li["slug"])}/index.html">{e(issue_headline(li))}</a></h2><p class="lede">{e(li["summary"])}</p>
+  <p class="lead-links"><a href="newsletter/{e(li["slug"])}/index.html">Read Week {li["week"]} →</a><a href="{this_season_href(d)}">The season so far →</a></p></div>
+  <aside><h3>Earlier issues</h3><ul class="link-list">{older}</ul><p class="small"><a href="newsletter/index.html">All issues →</a></p></aside>
+</section>"""
     banner = "".join(
         f'<a href="seasons/{s["season"]}/index.html"><span class="ltr" title="The letter for the following season">{d.letter(s["season"])}</span><div class="yr">{s["season"]}</div>'
         f'<div class="who">{e(d.name(s["champion"]["owner_id"]))}</div><div class="team-name">{e(s["champion"]["team_name"])}</div></a>'
@@ -489,45 +536,41 @@ def page_home(site: Site):
     featured = [x for x in d.storylines if x["storyline_id"] in featured_ids]
     featured += [x for x in active if x not in featured][: max(0, 3 - len(featured))]
     stories_html = "".join(story_card(d, root, x, compact=True) for x in featured[:3])
+    title_rows = "".join(f'<li>{owner_link(d, root, c["owner_id"])}<span class="tabular">{c["titles"]}</span></li>' for c in titles)
     body = f"""
 <section class="hero" aria-labelledby="hero-title">
-  {target_svg(d.current_letter, "hero-target")}
   <div class="hero-grid">
     <div>
       <div class="kicker">Est. {d.meta['first_season']} · Defeat {d.current_letter} Under All Circumstances</div>
       <h1 id="hero-title">The Official League Archives</h1>
       <p class="lede">{len(d.seasons)} seasons, {len(d.owners)} owners, {games:,} games. Every result, every grudge, every letter, rebuilt from ESPN's own data and kept by The Ledger.</p>
-      <p class="hero-cta"><a class="btn-espn" href="https://fantasy.espn.com/football/league?leagueId=46009" target="_blank" rel="noopener">Go to the league on ESPN <span aria-hidden="true">↗</span></a></p>
+      <p class="hero-cta">{hero_cta}<a class="btn btn-ghost" href="https://fantasy.espn.com/football/league?leagueId=46009" target="_blank" rel="noopener">Go to the league on ESPN <span aria-hidden="true">↗</span></a></p>
     </div>
     <div class="hero-champ">
+      {target_svg(d.current_letter, "hero-target")}
       <div class="kicker">{last} Champion · Holder of the Sword</div>
       <div class="name"><a href="owners/{owner_slug(d, champ_id)}/index.html">{e(d.name(champ_id))}</a></div>
       <div>{e(latest['champion']['team_name'])}</div>
-      <p class="small" style="margin:.5rem 0 0">{record_str(champ_row['wins'], champ_row['losses'], champ_row['ties'])} regular season · {ordinal(champ_row['seed'])} seed. {tg_line}</p>
+      <p class="small">{record_str(champ_row['wins'], champ_row['losses'], champ_row['ties'])} regular season · {ordinal(champ_row['seed'])} seed. {tg_line}</p>
     </div>
   </div>
 </section>
-<section class="stack" aria-labelledby="banner-title" style="margin-top:2rem">
-  <div><div class="kicker">The Sword's lineage</div><h2 id="banner-title">Every champion, every letter</h2></div>
+{latest_html}
+<section class="section" aria-labelledby="banner-title">
+  {section_head("banner-title", "Every champion, every letter", "The Sword's lineage.", '<a href="champions/index.html">All champions →</a>')}
   <nav class="banner" aria-label="Champions by season">{banner}</nav>
 </section>
-<section style="margin-top:2rem" aria-labelledby="quick-title">
-  <div class="kicker">The record shows</div><h2 id="quick-title">Quick records</h2>
-  <div class="grid sm-2 lg-3">{''.join(quick)}</div>
-  <p class="small" style="margin-top:.75rem"><a href="records/index.html">See the full record book →</a></p>
+<section class="section" aria-labelledby="quick-title">
+  {section_head("quick-title", "The record shows", "", '<a href="records/index.html">Full record book →</a>')}
+  <div class="strip strip-3">{''.join(quick)}</div>
 </section>
-{latest_html}
-<section style="margin-top:2rem" aria-labelledby="stories-title">
-  <div class="kicker">Somebody is still mad about these</div><h2 id="stories-title">Storylines to know</h2>
+<section class="section" aria-labelledby="stories-title">
+  {section_head("stories-title", "Storylines to know", "Somebody is still mad about these.", f'<a href="storylines/index.html">All {len(d.storylines)} storylines →</a>')}
   <div class="grid md-3">{stories_html}</div>
-  <p class="small" style="margin-top:.75rem"><a href="storylines/index.html">All {len(d.storylines)} storylines →</a></p>
 </section>
-<section style="margin-top:2rem" class="grid md-3">
-  <div style="grid-column: span 2">
-    <div class="kicker">League history</div><h2>The story so far</h2>
-    {('<div class="prose">' + story + '</div>') if story else placeholder('The league history narrative')}
-  </div>
-  {card('Title count', '<ol style="margin:0;padding-left:1.25rem">' + ''.join(f'<li>{owner_link(d, root, c["owner_id"])} <span class="muted tabular">· {c["titles"]}</span></li>' for c in titles) + '</ol>', footer='<a href="champions/index.html">All champions →</a>')}
+<section class="section section-ruled" aria-label="League history">
+  <div class="story has-aside"><div>{story_html(story, 4) if story else placeholder('The league history narrative')}</div>
+  <aside class="glance"><h3>Title count</h3><ol class="tally">{title_rows}</ol></aside></div>
 </section>
 """
     site.write("index.html", "Home", body, active="Home")
@@ -546,7 +589,7 @@ def page_champions(site: Site):
             w = tg["home"] if tg["home"]["owner_id"] == c["owner_id"] else tg["away"]
             l = tg["away"] if w is tg["home"] else tg["home"]
             score = f"{fmt_pts(w['score'])}–{fmt_pts(l['score'])}"
-        rows.append(f'<tr class="is-champion"><td data-v="{s["season"]}">{season_link(root, s["season"])}</td>'
+        rows.append(f'<tr><td data-v="{s["season"]}">{season_link(root, s["season"])}</td>'
                     f'<td>{owner_link(d, root, c["owner_id"], c["team_name"])}</td>'
                     f'<td class="num">{record_str(row["wins"], row["losses"], row["ties"])}</td>'
                     f'<td class="num">{row["seed"] or "–"}</td>'
@@ -562,7 +605,7 @@ def page_champions(site: Site):
     body = f"""
 <div class="page-head"><div class="kicker">Honor roll</div><h1>Champions</h1>
 <p class="lede">Every D.J.U.A.C. champion and runner-up since {d.meta['first_season']}. The title-game score is ESPN's official result.</p></div>
-<div class="stack">
+<div class="stack-lg">
 {table([("Season", "num"), ("Champion", "text"), ("Reg. season", "num"), ("Seed", "num"), ("Runner-up", "text"), ("Title game", "num")], rows)}
 <section><h2>Titles by owner</h2>
 <p class="muted small">Owners who reached at least one championship game. Conversion = titles ÷ championship-game appearances.</p>
@@ -576,25 +619,20 @@ def page_seasons_index(site: Site):
     root = "../"
     cards = []
     for s in sorted(d.seasons, key=lambda s: -s["season"]):
-        st = s["settings"]
-        ppr = "PPR" if st["points_per_reception"] == 1 else ("Half PPR" if st["points_per_reception"] == 0.5 else "Standard")
-        cards.append(f'<a class="card" href="{s["season"]}/index.html"><div class="card-header"><div class="kicker">{st["teams"]} teams · {ppr}</div>'
-                     f'<h3 class="card-title" style="font-size:1.5rem">{s["season"]}</h3></div>'
-                     f'<div class="card-content"><div class="badges" style="margin-bottom:.5rem">{badge("Champion", "champion")} <strong>{e(d.name(s["champion"]["owner_id"]))}</strong></div>'
-                     f'<div class="small muted">Runner-up: {e(d.name(s["runner_up"]["owner_id"]))}</div>'
-                     f'<div class="small muted">Top seed: {e(d.name(s["top_seed"]["owner_id"]))}</div></div>'
-                     f'<div class="card-footer badges">{quality_badge(s["player_points_quality"])}'
-                     f'{badge("Trades", "outline") if s["trades_available"] else badge("No trade data", "unavailable")}</div></a>')
+        cards.append(f'<a class="card season-card" href="{s["season"]}/index.html"><div class="yr">{s["season"]}</div>'
+                     f'<div><div class="who">{e(d.name(s["champion"]["owner_id"]))}</div><div class="team-name">{e(s["champion"]["team_name"])}</div>'
+                     f'<div class="small muted">Beat {e(d.name(s["runner_up"]["owner_id"]))} in the final</div></div></a>')
     cur = d.current
+    live = ""
     if cur:
         top = cur["standings"][0]
-        cards.insert(0, f'<a class="card" href="{cur["season"]}/index.html"><div class="card-header"><div class="kicker">In progress · week {cur["through_week"]} of {cur["regular_season_weeks"]}</div>'
-                        f'<h3 class="card-title" style="font-size:1.5rem">{cur["season"]}</h3></div>'
-                        f'<div class="card-content"><div class="badges" style="margin-bottom:.5rem">{badge("No. 1 seed" if top["espn_seed"] == 1 else "Leader", "bye")} <strong>{e(d.name(top["owner_id"]))}</strong></div>'
-                        f'<div class="small muted">{record_str(top["wins"], top["losses"], top["ties"])} · updated every Wednesday</div></div>'
-                        f'<div class="card-footer badges">{badge("In progress", "secondary")}</div></a>')
+        live = (f'<a class="card season-card is-live" href="{cur["season"]}/index.html"><div class="yr">{cur["season"]}</div>'
+                f'<div><div class="who">In progress: the season so far</div>'
+                f'<div class="small">{"No. 1 seed" if top["espn_seed"] == 1 else "Leader"}: {e(d.name(top["owner_id"]))}, {record_str(top["wins"], top["losses"], top["ties"])}. Updated every Wednesday.</div></div></a>')
     body = f"""<div class="page-head"><div class="kicker">Archive</div><h1>Seasons</h1>
-<p class="lede">{len(d.seasons)} completed seasons{f" and the {cur['season']} season in progress" if cur else ""}. Each completed season has final standings, the playoff bracket, every weekly result, top performances, the draft board and (from 2018) trades.</p></div>
+<p class="lede">{len(d.seasons)} completed seasons, each listed with its champion. Open one for standings, the bracket, every weekly result, the draft board and (from 2018) trades.</p></div>
+{live}
+<h2 class="sr-only">Completed seasons</h2>
 <div class="grid sm-2 lg-3">{''.join(cards)}</div>"""
     site.write("seasons/index.html", "Seasons", body, active="Seasons", crumbs=[("Seasons", None)])
 
@@ -614,8 +652,8 @@ def page_season(site: Site, s: dict, prev_s, next_s):
     settings = [f'{st["teams"]} teams', f'{st["regular_season_weeks"]}-week regular season', f'{st["playoff_teams"]} playoff teams',
                 ppr, f'{st["divisions"]} division{"s" if st["divisions"] != 1 else ""}',
                 f'{st["draft_type"].title()} draft', f'FAAB ${st["faab_budget"]}' if st["faab"] else "No FAAB"]
-    settings_html = ('<div class="badges">' + "".join(badge(x, "secondary") for x in settings) + "</div>"
-                     f'<p class="small muted" style="margin-top:.5rem">Starting lineup: {e(lineup)}. Bench: {st["bench"]}.</p>')
+    settings_html = (f'<details class="fold note"><summary>League settings</summary><p>{e(" · ".join(settings))}</p>'
+                     f'<p>Starting lineup: {e(lineup)}. Bench: {st["bench"]}.</p></details>')
 
     # standings
     rows = []
@@ -726,15 +764,19 @@ def page_season(site: Site, s: dict, prev_s, next_s):
 
     story = d.content("seasons", f"{yr}.md")
     champ = s["champion"]
+    facts = "".join([
+        stat_card("Champion", owner_link(d, root, champ["owner_id"]), e(champ["team_name"])),
+        stat_card("Runner-up", owner_link(d, root, s["runner_up"]["owner_id"]), e(s["runner_up"]["team_name"])),
+        stat_card("Most points", owner_link(d, root, s["most_points"]["owner_id"]), fmt_pts(s["most_points"]["points_for"])),
+    ])
     pager = ('<nav class="pager" aria-label="Season navigation">'
              + (f'<a href="../{prev_s}/index.html">← {prev_s}</a>' if prev_s else "<span></span>")
              + (f'<a href="../{next_s}/index.html">{next_s} →</a>' if next_s else "<span></span>") + "</nav>")
     body = f"""
-<div class="page-head"><div class="kicker">Season archive</div><h1>The {yr} Season</h1>
-<p class="lede">{badge('Champion', 'champion')} <strong>{owner_link(d, root, champ['owner_id'])}</strong> ({e(champ['team_name'])}) ·
-Runner-up {owner_link(d, root, s['runner_up']['owner_id'])} · Most points {owner_link(d, root, s['most_points']['owner_id'])} ({fmt_pts(s['most_points']['points_for'])})</p>
-{settings_html}</div>
-<section style="margin-bottom:1.5rem" aria-label="Season story">{('<div class="prose">' + story + '</div>') if story else placeholder('The ' + str(yr) + ' season story')}</section>
+<div class="page-head"><div class="kicker">Season archive</div><h1>The {yr} Season</h1></div>
+<div class="strip strip-3">{facts}</div>
+{settings_html}
+<section class="section-sm" aria-label="Season story">{story_html(story, 3) if story else placeholder('The ' + str(yr) + ' season story')}</section>
 {tabs('season', panels)}
 {pager}"""
     site.write(f"seasons/{yr}/index.html", f"{yr} Season", body, active="Seasons",
@@ -849,10 +891,11 @@ def page_owner(site: Site, o: dict):
     trades_html = ('<p class="small muted">2018 onward; earlier trade history is not available from ESPN.</p>'
                    + (table([("Season", "num"), ("Week", "num"), ("With", "text"), ("Detail", "none")], trows) if trows else "<p>No trades since 2018.</p>"))
 
-    titles = " ".join(badge(f"{y} Champion", "champion") for y in c.get("title_years", []))
+    titles = "".join(badge(str(y), "champion") for y in c.get("title_years", []))
+    titles = f'<div class="badges"><strong class="small">Champion</strong>{titles}</div>' if titles else ""
     stat_lab_link = ""
     if d.advanced and any(x["owner_id"] == oid for x in d.advanced["owners"]):
-        stat_lab_link = (f'<p class="small" style="margin:-.5rem 0 1.5rem">{badge("Stat Lab", "primary")} Luck, Lineup IQ, win probability and positional DNA: '
+        stat_lab_link = (f'<p class="small">Luck, Lineup IQ, win probability and positional DNA: '
                          f'<a href="{root}stat-lab/index.html#owner-{owner_slug(d, oid)}">see {e(o["name"])}\'s scouting card</a>.</p>')
     bio = d.content("owners", f"{oid}.md")
     intra_html = owner_intra_html(d, root, oid)
@@ -860,14 +903,15 @@ def page_owner(site: Site, o: dict):
     stories_html = ('<div class="grid md-2" style="margin-top:1rem">' + "".join(story_card(d, root, x) for x in my_stories) + "</div>"
                     if my_stories else '<p class="muted" style="margin-top:1rem">No registered storylines yet.</p>')
     body = f"""
-<div class="page-head"><div class="kicker">Owner profile · {e(oid)}</div><h1>{e(o['name'])}</h1>
+<div class="page-head"><div class="kicker">Owner profile</div><h1>{e(o['name'])}</h1>
 <p class="lede">{o['seasons_played']} season{'s' if o['seasons_played'] != 1 else ''}, {o['first_season']}–{o['last_season']}{' · active' if o['active'] else ''}.</p>
-<div class="badges">{titles}</div></div>
-<div class="grid sm-2 lg-6" style="margin-bottom:1.5rem">{stats}</div>
-{stat_lab_link}<section style="margin-bottom:1.5rem" aria-label="Owner biography">{('<div class="prose">' + bio + '</div>') if bio else placeholder('The ' + o['name'] + ' legacy profile')}</section>
+{titles}</div>
+<div class="strip strip-6">{stats}</div>
+<section class="section-sm" aria-label="Owner biography">{story_html(bio, 3) if bio else placeholder('The ' + o['name'] + ' legacy profile')}{stat_lab_link}</section>
 {tabs('owner', [('seasons', 'Seasons', seasons_html), ('h2h', 'Head-to-head', h2h_html), ('draft', 'Draft', draft_html),
-                ('records', f'Records ({len(rrows)})', records_html), ('trades', f'Trades ({len(my_trades)})', trades_html),
-                ('stories', f'Storylines ({len(my_stories)})', stories_html)] + ([('statlab', 'Stat Lab', intra_html)] if intra_html else []))}"""
+                *([('records', f'Records ({len(rrows)})', records_html)] if rrows else []),
+                *([('trades', f'Trades ({len(my_trades)})', trades_html)] if my_trades else []),
+                *([('stories', f'Storylines ({len(my_stories)})', stories_html)] if my_stories else [])] + ([('statlab', 'Stat Lab', intra_html)] if intra_html else []))}"""
     site.write(f"owners/{owner_slug(d, oid)}/index.html", o["name"], body, active="Owners",
                crumbs=[("Owners", "owners/index.html"), (o["name"], None)],
                description=f"{o['name']}: D.J.U.A.C. career record, seasons, head-to-head and draft history.")
@@ -890,26 +934,24 @@ def page_records(site: Site):
     for r in d.records:
         if r["category"] not in cats:
             cats.append(r["category"])
-    toc = '<nav class="toc" aria-label="Record categories">' + "".join(
-        f'<a class="badge badge-outline" href="#cat-{slug(cat)}">{e(cat)}</a>' for cat in cats) + "</nav>"
     sections = []
     for cat in cats:
         cards = []
         for r in (x for x in d.records if x["category"] == cat):
-            rows = [f'<tr><td class="num">{en["rank"]}</td><td>{owner_link(d, root, en["owner_id"]) if en["owner_id"] else e(en["owner_name"])}</td>'
-                    f'<td class="num">{fmt_record_value(r["record"], en["value"])}</td><td class="small">{e(en["context"])}</td></tr>'
+            rows = [f'<tr><td class="num">{en["rank"]}</td><td>{owner_link(d, root, en["owner_id"]) if en["owner_id"] else e(en["owner_name"])}'
+                    + (f'<span class="team-name">{e(en["context"])}</span>' if en["context"] else "") +
+                    f'</td><td class="num">{fmt_record_value(r["record"], en["value"])}</td></tr>'
                     for en in r["entries"]]
             cards.append(f'<div class="record-cat" id="{slug(cat + "-" + r["record"])}">'
-                         + card(e(r["record"]), expandable([("#", "none"), ("Owner", "none"), ("Value", "none"), ("Context", "none")], rows),
+                         + card(e(r["record"]), expandable([("#", "none"), ("Owner", "none"), ("Value", "none")], rows, cls="board"),
                                 e(r["definition"]) if r["definition"] else "", flush=True) + "</div>")
-        sections.append(f'<section class="record-cat" id="cat-{slug(cat)}" style="margin-top:2rem"><h2>{e(cat)}</h2>'
-                        f'<div class="grid lg-3" style="grid-template-columns:repeat(auto-fit,minmax(20rem,1fr))">{"".join(cards)}</div></section>')
+        sections.append((f"cat-{slug(cat)}", cat, f'<div class="grid md-2 lg-3">{"".join(cards)}</div>'))
     body = f"""<div class="page-head"><div class="kicker">Official</div><h1>The Record Book</h1>
-<p class="lede">Leaderboards across career, season, week, streak, draft and trade records: the top five shown, up to 25 on a click. Each record shows its definition.
-Cross-era scoring records use indexes (score ÷ league average × 100) because 2007's scoring scale was several times larger.</p></div>
-<div class="placeholder" role="note" style="margin-bottom:1rem">{badge('How to read', 'secondary')}<p>Results use ESPN official scores; scoring records use points actually scored, so commissioner penalties don't create false record lows.
-Draft records use every season except 2018, when ESPN re-scored player points. Trade records cover 2018 onward.</p></div>
-{toc}{''.join(sections)}"""
+<p class="lede">The top five for every record, up to 25 on a click.</p></div>
+{how_to_read("Results use ESPN official scores; scoring records use points actually scored, so commissioner penalties don't create false record lows. "
+             "Cross-era scoring records use indexes (score ÷ league average × 100) because 2007's scoring scale was several times larger. "
+             "Draft records use every season except 2018, when ESPN re-scored player points. Trade records cover 2018 onward.")}
+{tabs('records', sections)}"""
     site.write("records/index.html", "Record Book", body, active="Record Book", crumbs=[("Record Book", None)])
 
 
@@ -1147,7 +1189,7 @@ def page_stat_lab(site: Site):
             line26 = (f'<p class="small"><strong>{cur}:</strong> {record_str(c26["wins"], c26["losses"], c26["ties"])} vs {c26["expected_wins"]:.1f} expected '
                       f'(luck {fmt_signed(c26["luck"], 1)}), Lineup IQ {_sl_val(c26["lineup_iq"], "num1")}, '
                       f'{fmt_signed(c26["pop_pg"], 1)} pts/g vs projection, {c26["lineup_cost_losses"]} lineup-cost loss{"es" if c26["lineup_cost_losses"] != 1 else ""}.</p>')
-        body = (f'<div class="grid sl-tiles" style="margin-bottom:.75rem">{tiles}</div>'
+        body = (f'<div class="strip sl-tiles">{tiles}</div>'
                 f'<p class="small"><strong>Positional DNA:</strong> best at {strong} ({pos[strong]:.0f}), thinnest at {weak} ({pos[weak]:.0f}). '
                 f'<strong>Kryptonite:</strong> {e(o["kryptonite"])} ({e(o["kryptonite_record"])}). <strong>Favorite victim:</strong> {e(o["favorite_victim"])} ({e(o["favorite_victim_record"])}).</p>'
                 f'{line26}<ul class="sl-sup">{sup_html}</ul>')
@@ -1187,15 +1229,14 @@ def page_stat_lab(site: Site):
                 swing.append((o, aw["win_pct"] - al["win_pct"], aw, al, f2["win_pct"] - f1["win_pct"], f1, f2))
         bounce = sorted(swing, key=lambda x: x[1])[:5]
         late = sorted(swing, key=lambda x: -x[4])[:5]
-        extremes = f"""<section id="rivalries" style="margin-top:2rem"><h2>Rivalries and situations</h2>
-<p class="small muted">Regular season, 2007–{cur}, today's owners, pairs with 10+ meetings. Per-owner detail is on each owner's page, Stat Lab tab.</p>
+        extremes = f"""<p class="small muted">Regular season, 2007–{cur}, today's owners, pairs with 10+ meetings. Per-owner detail is on each owner's page, Stat Lab tab.</p>
 <div class="grid md-3">
 {card("Plays up for this one", rlist(up, lambda r: f'{fmt_signed(r["plays_up"], 1)} index vs own average ({record_str(r["wins"], r["losses"], r["ties"])})'), "Weekly index in these games minus the owner's own season average.")}
 {card("Worst lineups in a matchup", rlist(iq, lambda r: f'Lineup IQ {r["lineup_iq"]:.1f} in {r["lineup_games"]} games'), "Lowest Lineup IQ against one opponent, 2019 on, 6+ games.")}
 {card("Luckiest matchups", rlist(lucky, lambda r: f'{fmt_signed(r["luck"], 2)} wins of luck ({record_str(r["wins"], r["losses"], r["ties"])})'), "Wins minus all-play expected wins, in these games only.")}
 {card("Best bounce-back", "<ol class='small sl-sup'>" + "".join(f'<li><strong>{owner_link(d, root, o["owner_id"])}</strong>: {fmt_pct(al["win_pct"])} after a loss, {fmt_pct(aw["win_pct"])} after a win</li>' for o, _, aw, al, *_ in bounce) + "</ol>", "Win percentage the week after a loss vs the week after a win, career.")}
 {card("Second-half risers", "<ol class='small sl-sup'>" + "".join(f'<li><strong>{owner_link(d, root, o["owner_id"])}</strong>: {fmt_pct(f1["win_pct"])} first half, {fmt_pct(f2["win_pct"])} second half</li>' for o, _, _, _, _, f1, f2 in late) + "</ol>", "Win percentage by half of the regular season, career.")}
-</div></section>"""
+</div>"""
     cal = a["win_prob_model"]["calibration"]
     cal_rows = [f'<tr><td>{e(c["bucket"])}</td><td class="num">{c["games"]}</td><td class="num">{c["mean_win_prob"] * 100:.0f}%</td><td class="num">{c["actual_win_rate"] * 100:.0f}%</td></tr>' for c in cal]
     method = card("Does the win-probability model work?", table([("Win prob", "text"), ("Games", "num"), ("Predicted", "num"), ("Actual", "num")], cal_rows, sortable=False),
@@ -1210,25 +1251,21 @@ def page_stat_lab(site: Site):
       '<li><strong>Positional DNA:</strong> 100 = league average; flex points count at the player’s real position.</li>'
       '<li><strong>Pickups vs drafted:</strong> by the latest draft, waiver or free-agent move bringing the player to that team; anything else counts as a trade.</li>'
       '</ul>'))
-    toc = '<nav class="toc" aria-label="Stat Lab sections">' + "".join(
-        f'<a class="badge badge-outline" href="#{h}">{e(t)}</a>' for h, t in
-        [("leaderboards", "Leaderboards"), ("scouting", "Scouting cards")] + ([("rivalries", "Rivalries and situations")] if d.intra else []) + [("hall", "Upsets and bench disasters"), ("method", "Method")]) + "</nav>"
+    boards = tabs('sl', [('sl-career', 'Career', scope_panel('career')), ('sl-current', str(cur), scope_panel('2026'))])
+    scouting = f"""<p class="small muted">Superlatives compare the 12 active owners on career numbers.</p><div class="grid md-2">{''.join(cards)}</div>"""
+    panels = [("leaderboards", "Leaderboards", boards), ("scouting", "Scouting cards", scouting)]
+    if extremes:
+        panels.append(("rivalries", "Rivalries", extremes))
+    panels += [("hall", "Upsets and bench disasters", f'<div class="grid md-2">{ups}{ben}</div>'),
+               ("method", "Method", f'<div class="grid md-2">{method}{defs}</div>')]
+    note = how_to_read(f"Luck, consistency and close-game stats use every season since 2007. Lineup IQ, projections, win probability and positional DNA use {lineup_span}: "
+                       "before 2018 ESPN kept no weekly bench points or projections, and in 2018 it re-scored player points. "
+                       "2023 Week 1 had no ESPN projections, so it's left out of the projection stats.")
     body = f"""<div class="page-head"><div class="kicker">Next Gen</div><h1>The Stat Lab</h1>
-<p class="lede">Ignore the standings for a minute. The Ledger checked who's been lucky, who sets bad lineups, who wins when ESPN says they shouldn't, and where each team gets its points.
+<p class="lede">Ignore the standings for a minute. Who's been lucky, who sets bad lineups, who wins when ESPN says they shouldn't, and where each team gets its points.
 Covers the 12 active owners: career figures from the archive, plus {cur}{f' through Week {wk}' if wk else ' so far'}.</p></div>
-<div class="placeholder" role="note" style="margin-bottom:1rem">{badge('How to read', 'secondary')}<p>Luck, consistency and close-game stats use every season since 2007.
-Lineup IQ, projections, win probability and positional DNA use {lineup_span}: before 2018 ESPN kept no weekly bench points or projections, and in 2018 it re-scored player points.
-2023 Week 1 had no ESPN projections, so it's left out of the projection stats.</p></div>
-{toc}
-<section id="leaderboards" style="margin-top:1.5rem"><h2>Leaderboards</h2>
-{tabs('sl', [('sl-career', 'Career', scope_panel('career')), ('sl-current', str(cur), scope_panel('2026'))])}</section>
-<section id="scouting" style="margin-top:2rem"><h2>Scouting cards</h2>
-<p class="small muted">Superlatives compare the 12 active owners on career numbers.</p>
-<div class="grid md-2">{''.join(cards)}</div></section>
-{extremes}
-<section id="hall" style="margin-top:2rem"><h2>Upsets and bench disasters</h2><div class="grid md-2">{ups}{ben}</div></section>
-<section id="method" style="margin-top:2rem"><h2>Method</h2><div class="grid md-2">{method}
-{defs}</div></section>"""
+{note}
+{tabs('statlab', panels)}"""
     site.write("stat-lab/index.html", "Stat Lab", body, active="Stat Lab", crumbs=[("Stat Lab", None)],
                description="D.J.U.A.C. advanced stats: luck, Lineup IQ, win probability, positional DNA and scouting cards for every active owner.")
 
@@ -1245,22 +1282,22 @@ STORY_CATEGORY_LABELS = {
 STATUS_KIND = {"Active": "primary", "Developing": "accent", "Dormant": "secondary", "Resolved": "outline", "Historical": "outline"}
 
 
-def story_card(d: Data, root: str, st: dict, compact=False) -> str:
+def story_card(d: Data, root: str, st: dict, compact=False, show_category=True) -> str:
     owners = ", ".join(owner_link(d, root, oid) for oid in st.get("participating_owner_ids") or [])
     seasons = st.get("relevant_seasons") or []
     span = (f"{min(seasons)}–{max(seasons)}" if len(seasons) > 1 else str(seasons[0])) if seasons else ""
-    head = (f'<div class="badges">{badge(st["status"], STATUS_KIND.get(st["status"], "outline"))}'
-            f'{badge(STORY_CATEGORY_LABELS.get(st["category"], st["category"].replace("_", " ").title()), "outline")}'
-            f'{badge(span, "secondary") if span else ""}</div>')
+    category = STORY_CATEGORY_LABELS.get(st["category"], st["category"].replace("_", " ").title())
+    meta = " · ".join(e(x) for x in (category if show_category else "", span) if x)
+    head = f'<div class="story-meta">{badge(st["status"], STATUS_KIND.get(st["status"], "outline"))}<span class="meta">{meta}</span></div>'
     body = f'{head}<p style="margin:.5rem 0">{e(st["description"])}</p>'
     if owners:
         body += f'<p class="small muted" style="margin:.25rem 0">Owners: {owners}</p>'
     if not compact:
         events = [ev for ev in st.get("supporting_events") or [] if ev.get("description")][:6]
         if events:
-            body += '<ul class="small" style="margin:.5rem 0 0;padding-left:1.1rem">' + "".join(
+            body += f'<details class="fold evidence"><summary>The evidence ({len(events)})</summary><ul class="small">' + "".join(
                 f'<li><a href="{root}seasons/{ev["season"]}/index.html">{ev["season"]}</a>{" wk " + str(ev["week"]) if ev.get("week") else ""}: {e(ev["description"])}</li>'
-                for ev in events) + "</ul>"
+                for ev in events) + "</ul></details>"
         if st.get("potential_future_developments"):
             body += f'<p class="small muted" style="margin:.5rem 0 0"><strong>What to watch:</strong> {e(st["potential_future_developments"])}</p>'
     return f'<div id="{slug(st["storyline_id"])}">' + card(e(st["title"]), body) + "</div>"
@@ -1276,14 +1313,14 @@ def page_storylines(site: Site):
             cats.append(st["category"])
     counts = {k: sum(1 for x in d.storylines if x["status"] == k) for k in order}
     filters = ('<nav class="toc" aria-label="Filter storylines by status">'
-               + '<button type="button" class="badge badge-primary" data-story-filter="all">All ' + str(len(d.storylines)) + '</button>'
-               + "".join(f'<button type="button" class="badge badge-outline" data-story-filter="{k}">{k} {n}</button>' for k, n in counts.items() if n)
+               + '<button type="button" class="badge badge-primary" data-story-filter="all" aria-pressed="true">All ' + str(len(d.storylines)) + '</button>'
+               + "".join(f'<button type="button" class="badge badge-outline" data-story-filter="{k}" aria-pressed="false">{k} {n}</button>' for k, n in counts.items() if n)
                + "</nav>")
     sections = []
     for cat in cats:
         items = sorted((x for x in d.storylines if x["category"] == cat), key=lambda x: (order.index(x["status"]) if x["status"] in order else 9, x["title"]))
-        cards = "".join(f'<div data-story-status="{e(x["status"])}">{story_card(d, root, x)}</div>' for x in items)
-        sections.append(f'<section data-story-section style="margin-top:2rem" id="cat-{slug(cat)}"><h2>{e(STORY_CATEGORY_LABELS.get(cat, cat.replace("_", " ").title()))}</h2>'
+        cards = "".join(f'<div data-story-status="{e(x["status"])}">{story_card(d, root, x, show_category=False)}</div>' for x in items)
+        sections.append(f'<section data-story-section class="section" id="cat-{slug(cat)}"><h2>{e(STORY_CATEGORY_LABELS.get(cat, cat.replace("_", " ").title()))}</h2>'
                         f'<div class="grid md-2">{cards}</div></section>')
     script = """<script>
 document.querySelectorAll('[data-story-filter]').forEach(function(b){b.addEventListener('click',function(){
@@ -1295,9 +1332,9 @@ document.querySelectorAll('[data-story-filter]').forEach(function(b){b.addEventL
 </script>"""
     body = f"""<div class="page-head"><div class="kicker">Registry</div><h1>Storylines</h1>
 <p class="lede">{len(d.storylines)} storylines found in {d.meta['first_season']}–{d.meta['last_season']}: droughts, dynasties, rivalries, collapses and comebacks.
-Each is built from the data and lists its supporting games. Status is as of the end of {d.meta['last_season']}.</p></div>
-<div class="placeholder" role="note" style="margin-bottom:1rem">{badge('How to read', 'secondary')}<p><strong>Active</strong> storylines involve current owners and are still open.
-<strong>Developing</strong> ones involve newer owners. <strong>Dormant</strong>, <strong>Resolved</strong> and <strong>Historical</strong> are closed or paused. Written features come after the next season.</p></div>
+Status is as of the end of {d.meta['last_season']}.</p></div>
+{how_to_read("Each storyline is built from the data and lists its supporting games. <strong>Active</strong> storylines involve current owners and are still open. <strong>Developing</strong> ones involve newer owners. "
+             "<strong>Dormant</strong>, <strong>Resolved</strong> and <strong>Historical</strong> are closed or paused. Written features come after the next season.")}
 {filters}{''.join(sections)}{script}"""
     site.write("storylines/index.html", "Storylines", body, active="Storylines", crumbs=[("Storylines", None)],
                description="D.J.U.A.C. storyline registry: droughts, dynasties, rivalries, collapses and comebacks.")
@@ -1333,38 +1370,85 @@ def page_h2h(site: Site):
 <p class="lede">Each cell is the row owner's record against the column owner: regular season plus winners-bracket games (consolation excluded).
 Green = winning record, red = losing record; darker = more lopsided.</p></div>
 <p><label class="switch"><input type="checkbox" id="core-toggle"> Show owners with fewer than 4 seasons</label></p>
-<div class="table-wrap" style="max-height:80vh"><table class="matrix core-only"><thead><tr><th scope="col" class="sticky-col">Owner</th>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<div class="table-wrap"><table class="matrix core-only"><thead><tr><th scope="col" class="sticky-col">Owner</th>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>
 <p class="small muted" style="margin-top:.75rem">Full head-to-head detail (points for and against, last meeting) is on each owner's page.</p>"""
     site.write("head-to-head/index.html", "Head-to-Head", body, active="Head-to-Head", crumbs=[("Head-to-Head", None)])
+
+
+def issue_headline(i: dict) -> str:
+    """The issue title without its "Week N:" prefix, which every page already shows beside it."""
+    return re.sub(rf"^Week {i['week']}:\s*", "", i["title"])
+
+
+NL_REFERENCE = re.compile(r"results|standings|bracket|at a glance|the slate", re.I)
+
+
+def structure_issue(body: str) -> tuple[str, str, str]:
+    """Give an issue's flat HTML a structure at build time, so the weekly content files stay as they are.
+
+    Returns (lede, contents nav, article). Each heading, with the kicker above it, opens its own section with an
+    anchor. A kicker with no heading of its own ("Quick hits") becomes the heading. Results, standings, brackets
+    and the slate are listed apart from the stories. The closing source note is folded."""
+    lede = ""
+    m = re.match(r'\s*<p class="lede">(.*?)</p>', body, re.S)
+    if m:
+        lede, body = re.sub(r"^Week \d+\.\s*", "", m.group(1)), body[m.end():]
+    body = re.sub(r"<table.*?</table>", lambda t: f'<div class="table-wrap">{t.group(0)}</div>', body, flags=re.S)
+    body = re.sub(r'<p class="nl-foot">(.*?)</p>',
+                  r'<details class="fold note nl-foot"><summary>Sources and method</summary><p>\1</p></details>', body, flags=re.S)
+    parts = [p for p in re.split(r'(?=<div class="kicker">|<h2>)', body) if p.strip()]
+    sections, links, used, kicker = [], {"story": [], "ref": []}, set(), ""
+    for part in parts:
+        k = re.match(r'<div class="kicker">(.*?)</div>\s*(.*)', part, re.S)
+        h = re.match(r"<h2>(.*?)</h2>\s*(.*)", part, re.S)
+        if k and not k.group(2).strip():
+            kicker = k.group(1); continue
+        if not (k or h):
+            sections.append(part); continue
+        title, rest = (k or h).groups()
+        base = hid = slug(html.unescape(re.sub(r"<[^>]+>", "", title))) or "section"
+        n = 2
+        while hid in used:
+            hid = f"{base}-{n}"; n += 1
+        used.add(hid)
+        ref = bool(NL_REFERENCE.search(title))
+        cls = "nl-section" + (" nl-ref" if ref else "") + (" nl-hits" if title == "Quick hits" else "")
+        links["ref" if ref else "story"].append(f'<li><a href="#{hid}">{title}</a></li>')
+        sections.append(f'<section class="{cls}" aria-labelledby="{hid}">' + (f'<div class="kicker">{kicker}</div>' if kicker else "")
+                        + f'<h2 id="{hid}">{title}</h2>{rest}</section>')
+        kicker = ""
+    nav = "".join(f'<div class="nl-toc-{key}"><h2>{label}</h2><ul>{"".join(links[key])}</ul></div>'
+                  for key, label in (("story", "In this issue"), ("ref", "Scores and slate")) if links[key])
+    return lede, f'<nav class="nl-toc" aria-label="In this issue">{nav}</nav>', "".join(sections)
 
 
 def page_newsletter_index(site: Site):
     issues = site.d.issues
     if issues:
-        items = "".join(
-            f'<a class="card" href="{e(i["slug"])}/index.html"><div class="card-header"><div class="kicker">Week {i["week"]} · {e(i["date_label"])}</div>'
-            f'<h3 class="card-title">{e(i["title"])}</h3><p class="card-desc">{e(i["summary"])}</p></div></a>' for i in issues)
-        listing = f'<div class="grid md-2">{items}</div>'
+        def item(i, cls, tag):
+            return (f'<li class="{cls}"><a href="{e(i["slug"])}/index.html"><span class="meta">Week {i["week"]} · {e(i["date_label"])}</span>'
+                    f'<{tag}>{e(issue_headline(i))}</{tag}><p>{e(i["summary"])}</p></a></li>')
+        listing = '<ul class="issues">' + "".join(item(i, "issue is-latest" if n == 0 else "issue", "h2") for n, i in enumerate(issues)) + "</ul>"
     else:
         listing = placeholder("The first issue")
     body = f"""<div class="page-head"><div class="kicker">The Ledger</div><h1>The weekly newsletter</h1>
-<p class="lede">Every week of the current season, in the order it happened. Results, streaks, records and the occasional lineup crime.</p></div>
+<p class="lede">Every week of the current season, newest first. Results, streaks, records and the occasional lineup crime.</p></div>
 {listing}"""
     site.write("newsletter/index.html", "Newsletter", body, active="Newsletter", crumbs=[("Newsletter", None)],
                description="The Ledger's weekly D.J.U.A.C. newsletter archive.")
 
 
 def page_newsletter_issue(site: Site, i: dict, newer, older):
-    nav = ""
-    if older:
-        nav += f'<a href="../{e(older["slug"])}/index.html">← Week {older["week"]}</a>'
-    nav += '<a href="../index.html">All issues</a>'
-    if newer:
-        nav += f'<a href="../{e(newer["slug"])}/index.html">Week {newer["week"]} →</a>'
-    body = f"""<div class="page-head"><div class="kicker">The Ledger · Week {i["week"]} · {e(i["date_label"])}</div><h1>{e(i["title"])}</h1></div>
-<article class="prose nl" style="max-width:48rem">{i["body"]}</article>
-<p class="small" style="display:flex;gap:1.5rem;margin-top:1.5rem">{nav}</p>"""
-    site.write(f"newsletter/{i['slug']}/index.html", f"Week {i['week']}: {i['title']}", body, active="Newsletter",
+    def link(x, label):
+        return (f'<a href="../{e(x["slug"])}/index.html"><span class="meta">{label}</span>{e(issue_headline(x))}</a>' if x else "<span></span>")
+    pager = (f'<nav class="pager pager-issues" aria-label="Issues">{link(older, "← Week " + str(older["week"]) if older else "")}'
+             f'{link(newer, "Week " + str(newer["week"]) + " →" if newer else "")}</nav>')
+    lede, toc, article = structure_issue(i["body"])
+    body = f"""<div class="page-head nl-head"><div class="kicker">The Ledger · Week {i["week"]} · {e(i["date_label"])}</div><h1>{e(issue_headline(i))}</h1>
+{f'<p class="lede">{lede}</p>' if lede else ""}</div>
+<div class="nl-layout">{toc}<article class="prose nl">{article}</article></div>
+{pager}"""
+    site.write(f"newsletter/{i['slug']}/index.html", f"Week {i['week']}: {issue_headline(i)}", body, active="Newsletter",
                crumbs=[("Newsletter", "newsletter/index.html"), (f"Week {i['week']}", None)], description=i["summary"])
 
 
@@ -1510,14 +1594,17 @@ def page_current_season(site: Site):
     if story:  # the story is written with links relative to a one-level page; this page sits two levels down
         story = story.replace('href="../', f'href="{root}')
     latest = d.issues[0] if getattr(d, "issues", None) else None
-    latest_html = (f' · <a href="{root}newsletter/{e(latest["slug"])}/index.html">Latest Ledger: {e(latest["title"])}</a>' if latest else "")
+    facts = "".join([
+        stat_card("No. 1 seed" if leader["espn_seed"] == 1 else "Leader", owner_link(d, root, leader["owner_id"]),
+                  f'{record_str(leader["wins"], leader["losses"], leader["ties"])} after week {wk} of {cur["regular_season_weeks"]}'),
+        stat_card("Most points", owner_link(d, root, most["owner_id"]), fmt_pts(most["points_for"])),
+    ] + ([stat_card("Latest Ledger", f'<a href="{root}newsletter/{e(latest["slug"])}/index.html">Week {latest["week"]}</a>', e(issue_headline(latest)))] if latest else []))
     pager = ('<nav class="pager" aria-label="Season navigation">'
              + (f'<a href="../{max(d.season)}/index.html">← {max(d.season)}</a>' if d.season else "<span></span>") + "<span></span></nav>")
     body = f"""
-<div class="page-head"><div class="kicker">Season in progress · updated every Wednesday</div><h1>The {yr} Season</h1>
-<p class="lede">After week {wk} of {cur['regular_season_weeks']}: {badge('No. 1 seed' if leader['espn_seed'] == 1 else 'Leader', 'bye')} <strong>{owner_link(d, root, leader['owner_id'])}</strong> ({record_str(leader['wins'], leader['losses'], leader['ties'])}) ·
-Most points {owner_link(d, root, most['owner_id'])} ({fmt_pts(most['points_for'])}){latest_html}</p></div>
-<section style="margin-bottom:1.5rem" aria-label="Season story"><h2>The season so far</h2>{('<div class="prose nl" style="max-width:52rem">' + story + '</div>') if story else placeholder('The ' + str(yr) + ' season story')}</section>
+<div class="page-head"><div class="kicker">Season in progress · updated every Wednesday</div><h1>The {yr} Season</h1></div>
+<div class="strip strip-3">{facts}</div>
+<section class="section-sm" aria-labelledby="so-far"><h2 id="so-far">The season so far</h2>{story_html(story, 2) if story else placeholder('The ' + str(yr) + ' season story')}</section>
 {tabs('season', panels)}
 <p class="small muted" style="margin-top:1rem">Results, standings and player points come from ESPN as of week {wk}. The record book, leaderboards and career stats cover {d.meta['first_season']}–{d.meta['last_season']} and take in {yr} once its games are added to the archive.</p>
 {pager}"""
@@ -1562,7 +1649,7 @@ def page_lore(site: Site):
         story += grid
     body = f"""<div class="page-head"><div class="kicker">League lore</div><h1>The Sword, the Shitter and the Letter</h1>
 <p class="lede">The traditions the box scores don't show, kept on file by The Ledger.</p></div>
-<div class="prose" style="max-width:52rem">{story}</div>"""
+<div class="prose">{story}</div>"""
     site.write("lore/index.html", "Lore", body, active="Lore", crumbs=[("Lore", None)],
                description="The D.J.U.A.C. letter, the Sword and the Golden Shitter.")
 
@@ -1577,7 +1664,7 @@ def page_about(site: Site):
     last = d.meta["last_season"]
     body = f"""<div class="page-head"><div class="kicker">Methodology</div><h1>About the Archives</h1>
 <p class="lede">How the record was built, what it covers and where ESPN left holes. The Ledger shows its work.</p></div>
-<div class="stack prose" style="max-width:52rem">
+<div class="stack prose">
 <section><h2>Source</h2>
 <p>Everything here comes from ESPN's own league history for the D.J.U.A.C. (ESPN Fantasy Football), {d.meta['first_season']}–{last}.
 The data was extracted programmatically, stored unchanged, then normalized and cross-checked: computed regular-season records match ESPN's season records for all 195 team-seasons,
@@ -1605,7 +1692,7 @@ The {d.meta['last_season'] + 1} season is in progress. Its <a href="{this_season
 </ul></section>
 <section><h2>Coverage by season</h2></section></div>
 {table([("Season", "num"), ("Teams", "num"), ("Reg. games", "num"), ("Postseason", "num"), ("Draft picks", "num"), ("Player points", "none"), ("Trades", "none")], rows)}
-<div class="stack prose" style="max-width:52rem;margin-top:1.5rem">
+<div class="stack prose section-sm">
 <section><h2>What's public</h2>
 <p>This site publishes league facts only: results, standings, drafts, trades, records and owners' displayed names. It contains no ESPN account identifiers, no raw ESPN data, and no predictions or strategic analysis.</p></section>
 </div>"""
