@@ -61,7 +61,8 @@
       "good_for": "a correction, a mistake, a lineup error",
       "first_used": "2026-week-13",
       "uses": [
-        "2026-week-13"
+        "2026-week-13",
+        "2026-week-16"
       ]
     },
     {
@@ -163,7 +164,8 @@
       "first_used": "2026-week-11",
       "uses": [
         "2026-week-11",
-        "2026-week-14"
+        "2026-week-14",
+        "2026-week-16"
       ]
     },
     {
@@ -240,6 +242,18 @@
       "good_for": "the target is safe, the champion holds on",
       "first_used": null,
       "uses": []
+    },
+    {
+      "id": "clerk_identical",
+      "character": "clerk",
+      "file": "clerk/clerk_identical.png",
+      "expression": "two identical sheets",
+      "alt": "The Clerk, deadpan, holding up two identical blank sheets of paper with one eyebrow raised.",
+      "good_for": "a tie, identical scores, a coincidence, two things that match",
+      "first_used": "2026-week-16",
+      "uses": [
+        "2026-week-16"
+      ]
     }
   ]
 }
