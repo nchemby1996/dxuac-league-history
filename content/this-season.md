@@ -1,21 +1,17 @@
-## Through Week 14 (updated Dec. 15)
+## Through Week 15 (updated Dec. 22)
 
-Round one of the bracket is done, and the target is gone. The letter is J, so the target was John Barrows, and the defending champion lost 137.18-130.56 to Tyler Harris and was out after one game. He now plays Drew Martin in the consolation bracket, and the Golden Shitter goes to last place in the postseason. The bracket doesn't reseed, so the quarterfinals are set: Kyle Loy plays Nate Hemby, Tanner Forrest plays Jesse Christman, James Brooks plays Tanner Edwards, and Luke Martin plays Tyler Harris.
+The quarterfinals are done, and the top of the bracket lost its No. 1 seed. Nate Hemby, the No. 9 seed, beat Kyle Loy 134.78-129.96 to reach the semifinals, where he plays Tanner Forrest, who beat Jesse Christman 153.38-149.44. On the other side, Luke Martin beat Tyler Harris 188.74-151.68 and James Brooks beat Tanner Edwards 188.74-127.38, so the two teams that scored exactly the same number in the same week now play each other. The bracket doesn't reseed.
 
-### Round one
+### The quarterfinals
 
-Two lower seeds and two higher ones won. Nate Hemby, the No. 9 seed, beat Josh Book 188.14-87.92, and Jesse Christman, the No. 12 seed at 3-10, beat Ethan Hess 148.64-124.64, which makes him the second No. 12 to win a first-round game since the bracket went to 12 teams in 2021, after Kyle Loy in 2023. Tanner Edwards, No. 6, beat Drew Martin 195.58-157.06, and Tyler Harris, No. 7, got past Barrows.
+Seeds 2, 3 and 4 held and the No. 1 seed did not. Kyle lost by 4.82 with the best possible lineup on his roster scoring 155.06, and Nate is the second No. 9 seed to reach the semifinals since the bracket went to 12 teams in 2021, after Tyler Harris in 2025. Forrest is in the semifinals for the seventh time and has lost all five title games he has played; the commissioner beat him in the 2018 one, 177-139. Seeds 1 and 2 are a combined 5-7 in round two since 2021, and seeds 3 and 4 are 10-2, though teams coming off a bye have not scored meaningfully worse than their own averages.
 
 ### The scoring
 
-Nate's 188.14 is his best score of the season by 30.12 points, and his 100.22-point margin is the biggest in a winners-bracket game since 2021, passing the 94.5 Edwards won by over Drew in 2023. Edwards's 195.58 is the seventh-highest score of the season, and a week after leaving Bryce Young on his bench he started him for 41.18. Luke Martin's 246.58 in Week 10 is still the highest score anyone has posted. Ethan Hess lost with 47.1 from Jaxon Smith-Njigba, his third straight loss.
+Luke's 188.74 and Brooks's 188.74 are tied for 10th on the season's list and are the only same-week match of the season. Bryce Young scored 43.5 on Tanner Edwards's bench, the highest score by any player this week, a week after Edwards started him for 41.18. Five of the nine teams that rostered a backup quarterback had him outscore the starter, and Josh Book and Tanner Edwards have each started the lesser quarterback in 8 of 15 weeks.
 
-### The top of the bracket
+### The bottom
 
-Kyle Loy's *Etienne the lamb* finished the regular season 10-3 as the No. 1 seed, and Luke Martin's *DJ's Back*, James Brooks's *Twiggity Twiggity* and Tanner Forrest's *DEAN*, all 8-5, took seeds two through four. The top four seeds get first-round byes. Luke led the league with 2,121.12 points, and Forrest and Jesse, who traded players on Dec. 3, now play each other.
-
-### The wrong end
-
-Josh Book lost the last seven regular-season games of 2025 and the first five of 2026, a 12-game regular-season losing streak that is the longest in league history. He won six of his last eight and made the bracket as the No. 8 seed, then scored 87.92 in round one. Drew Martin, the No. 11 seed at 4-9, lost with the third-best score of the round. The consolation games are Ethan Hess against Josh and Barrows against Drew.
+The consolation ladder is set. Ethan Hess beat Josh Book 113.58-112.56 and Drew Martin beat John Barrows 129.00-114.74, so Josh and Barrows play for last place, and the loser takes the Golden Shitter. Josh had Sam Darnold's 20.74 on his bench behind Patrick Mahomes's 6.46 and lost by 1.02. Barrows won the 2025 title and finished 12th the last time he started a season as the defending champion, in 2021.
 
 Every week's issue is in [the newsletter archive](../newsletter/index.html).
