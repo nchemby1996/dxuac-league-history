@@ -725,6 +725,104 @@
    ],
    "total": 69.7
   },
+  "result": {
+   "home": "Luke Martin",
+   "home_score": 188.74,
+   "away": "Tyler Harris",
+   "away_score": 151.68,
+   "winner": "Luke Martin"
+  },
+  "method": "live"
+ },
+ {
+  "week": 16,
+  "pick": [
+   "Josh Book",
+   "John Barrows"
+  ],
+  "teams": [
+   "Joshy Woshy Puddin' N' Pie",
+   "Deshaun's RubnTizzuggers"
+  ],
+  "records": [
+   "6-7",
+   "5-8"
+  ],
+  "seeds": [
+   8,
+   10
+  ],
+  "score": {
+   "stakes": 30.0,
+   "quality": 7.9,
+   "history": 16.7,
+   "streaks": 1,
+   "closeness": 9.9,
+   "total": 65.5,
+   "history_parts": {
+    "series": 4,
+    "closeness": 6.7,
+    "postseason": 6,
+    "title": 0,
+    "storyline": 0
+   }
+  },
+  "also_considered": {
+   "pair": [
+    "Tanner Forrest",
+    "Nate Hemby"
+   ],
+   "total": 65.5
+  },
+  "result": {
+   "home": "Josh Book",
+   "home_score": 105.04,
+   "away": "John Barrows",
+   "away_score": 134.62,
+   "winner": "John Barrows"
+  },
+  "method": "live"
+ },
+ {
+  "week": 17,
+  "pick": [
+   "James Brooks",
+   "Nate Hemby"
+  ],
+  "teams": [
+   "Twiggity Twiggity",
+   "Moosey Moosey Moosey"
+  ],
+  "records": [
+   "8-5",
+   "6-7"
+  ],
+  "seeds": [
+   3,
+   9
+  ],
+  "score": {
+   "stakes": 30.0,
+   "quality": 12.9,
+   "history": 10.3,
+   "streaks": 2,
+   "closeness": 8.6,
+   "total": 63.8,
+   "history_parts": {
+    "series": 4,
+    "closeness": 2.3,
+    "postseason": 4,
+    "title": 0,
+    "storyline": 0
+   }
+  },
+  "also_considered": {
+   "pair": [
+    "Josh Book",
+    "Drew Martin"
+   ],
+   "total": 70.1
+  },
   "result": null,
   "method": "live"
  }

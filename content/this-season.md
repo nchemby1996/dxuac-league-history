@@ -1,17 +1,13 @@
-## Through Week 15 (updated Dec. 22)
+## Through Week 16 (updated Dec. 29)
 
-The quarterfinals are done, and the top of the bracket lost its No. 1 seed. Nate Hemby, the No. 9 seed, beat Kyle Loy 134.78-129.96 to reach the semifinals, where he plays Tanner Forrest, who beat Jesse Christman 153.38-149.44. On the other side, Luke Martin beat Tyler Harris 188.74-151.68 and James Brooks beat Tanner Edwards 188.74-127.38, so the two teams that scored exactly the same number in the same week now play each other. The bracket doesn't reseed.
+The semifinals are done, and the title game is the No. 9 seed against the No. 3 seed. Nate Hemby beat Tanner Forrest 148.60-133.18, and James Brooks beat Luke Martin 113.18-110.50, so the commissioner plays Brooks for the championship. Nate finished 12th last season, and no team in the archive has gone from 12th place to the title game the next season. It is his fifth title game; he won in 2009 and 2018 and lost in 2007 and 2011. Brooks leads their series 6-1 through 2025, and Nate won their Week 1 meeting this season, 137.06-132.50.
 
-### The quarterfinals
+### The semifinals
 
-Seeds 2, 3 and 4 held and the No. 1 seed did not. Kyle lost by 4.82 with the best possible lineup on his roster scoring 155.06, and Nate is the second No. 9 seed to reach the semifinals since the bracket went to 12 teams in 2021, after Tyler Harris in 2025. Forrest is in the semifinals for the seventh time and has lost all five title games he has played; the commissioner beat him in the 2018 one, 177-139. Seeds 1 and 2 are a combined 5-7 in round two since 2021, and seeds 3 and 4 are 10-2, though teams coming off a bye have not scored meaningfully worse than their own averages.
-
-### The scoring
-
-Luke's 188.74 and Brooks's 188.74 are tied for 10th on the season's list and are the only same-week match of the season. Bryce Young scored 43.5 on Tanner Edwards's bench, the highest score by any player this week, a week after Edwards started him for 41.18. Five of the nine teams that rostered a backup quarterback had him outscore the starter, and Josh Book and Tanner Edwards have each started the lesser quarterback in 8 of 15 weeks.
+Nate's 148.60 was the second-highest score of the week, behind Tanner Edwards's 156.62, and it was his fifth straight win after losing four in a row in Weeks 8 through 11. Forrest has lost all five title games he has played and will not get a sixth; it is the second semifinal he has lost. Luke lost by 2.68 with Trevor Lawrence's 16.64 on his bench behind Caleb Williams's 8.4, and the best possible lineup on his roster scored 144.04. It is the seventh game this season decided by the bench quarterback.
 
 ### The bottom
 
-The consolation ladder is set. Ethan Hess beat Josh Book 113.58-112.56 and Drew Martin beat John Barrows 129.00-114.74, so Josh and Barrows play for last place, and the loser takes the Golden Shitter. Josh had Sam Darnold's 20.74 on his bench behind Patrick Mahomes's 6.46 and lost by 1.02. Barrows won the 2025 title and finished 12th the last time he started a season as the defending champion, in 2021.
+Last week's issue said the loser of Josh Book v. John Barrows would finish 12th, and that was wrong. John won it 134.62-105.04 with four players added this week, who scored 49.02 together, and the last round of the ladder pairs the teams in twos, so Josh plays Drew Martin and the loser of that game takes the Golden Shitter. Josh has won seven titles; he finished 12th in 2024. John cannot finish 12th; he plays Tyler Harris for 9th and 10th.
 
 Every week's issue is in [the newsletter archive](../newsletter/index.html).

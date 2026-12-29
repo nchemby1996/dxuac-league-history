@@ -62,7 +62,8 @@
       "first_used": "2026-week-13",
       "uses": [
         "2026-week-13",
-        "2026-week-16"
+        "2026-week-16",
+        "2026-week-17"
       ]
     },
     {
@@ -165,7 +166,8 @@
       "uses": [
         "2026-week-11",
         "2026-week-14",
-        "2026-week-16"
+        "2026-week-16",
+        "2026-week-17"
       ]
     },
     {
@@ -253,6 +255,18 @@
       "first_used": "2026-week-16",
       "uses": [
         "2026-week-16"
+      ]
+    },
+    {
+      "id": "clerk_trophy",
+      "character": "clerk",
+      "file": "clerk/clerk_trophy.png",
+      "expression": "trophy",
+      "alt": "The Clerk, deadpan, polishing a small blank trophy cup.",
+      "good_for": "a title game, a championship, the final, a trophy on the line",
+      "first_used": "2026-week-17",
+      "uses": [
+        "2026-week-17"
       ]
     }
   ]
