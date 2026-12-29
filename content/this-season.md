@@ -8,6 +8,10 @@ Nate's 148.60 was the second-highest score of the week, behind Tanner Edwards's 
 
 ### The bottom
 
-Last week's issue said the loser of Josh Book v. John Barrows would finish 12th, and that was wrong. John won it 134.62-105.04 with four players added this week, who scored 49.02 together, and the last round of the ladder pairs the teams in twos, so Josh plays Drew Martin and the loser of that game takes the Golden Shitter. Josh has won seven titles; he finished 12th in 2024. John cannot finish 12th; he plays Tyler Harris for 9th and 10th.
+John Barrows beat Josh Book 134.62-105.04 in the game for last place, with four players added this week who scored 49.02 together, so Josh takes the Golden Shitter. Josh has won seven titles and finished 12th in 2024. John, who finished 12th the last time he began a season as the defending champion, in 2021, got out of it this time.
+
+### How the finalists were built
+
+Through the quarterfinals, 42.6% of Nate's playoff points came from free agents, the highest of the four semifinalists, and recent champions have leaned on the draft: since 2021 the five champions took between 6.8% and 14.4% of their regular-season points from free agents, against Nate's 34.9% this season. Across all 19 seasons there is no link between how heavily a team used players it didn't draft and how far it went.
 
 Every week's issue is in [the newsletter archive](../newsletter/index.html).
