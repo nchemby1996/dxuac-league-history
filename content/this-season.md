@@ -1,17 +1,21 @@
 ## Through Week 16 (updated Dec. 29)
 
-The semifinals are done, and the title game is the No. 9 seed against the No. 3 seed. Nate Hemby beat Tanner Forrest 148.60-133.18, and James Brooks beat Luke Martin 113.18-110.50, so the commissioner plays Brooks for the championship. Nate finished 12th last season, and no team in the archive has gone from 12th place to the title game the next season. It is his fifth title game; he won in 2009 and 2018 and lost in 2007 and 2011. Brooks leads their series 6-1 through 2025, and Nate won their Week 1 meeting this season, 137.06-132.50.
+The title game is James Brooks, the No. 3 seed, against Nate Hemby, the No. 9 seed, which is also how both of them started the season: Nate beat Brooks 137.06-132.50 in Week 1. Everything between those two games went better for Brooks. He finished 8-5, Nate finished 6-7 and 11th in points, and no seed lower than eighth had ever reached a final. Only one other team has gone from last place to the title game a year later, Jesse Christman's in 2010, and it lost.
 
 ### The semifinals
 
-Nate's 148.60 was the second-highest score of the week, behind Tanner Edwards's 156.62, and it was his fifth straight win after losing four in a row in Weeks 8 through 11. Forrest has lost all five title games he has played and will not get a sixth; it is the second semifinal he has lost. Luke lost by 2.68 with Trevor Lawrence's 16.64 on his bench behind Caleb Williams's 8.4, and the best possible lineup on his roster scored 144.04. It is the seventh game this season decided by the bench quarterback.
+Nate went into Monday night trailing Tanner Forrest 133.18-109.70 with four Lions left, needed 23.48, and got 38.9 to win 148.60-133.18. It was his fifth straight win after losing four in a row in Weeks 8 through 11, and only Forrest's second loss in seven semifinals. Brooks got past Luke Martin 113.18-110.50 with the ninth-best score of the week. Luke, who led the league in points in the regular season, had Trevor Lawrence's 16.64 on the bench behind Caleb Williams's 8.4 and lost by 2.68.
+
+### How they got here
+
+Brooks still has 8 of his 15 draft picks and Nate has 4. Free agents and trades supplied 58.6% of Nate's playoff points and 28.2% of Brooks's. The three players who did the most damage to Forrest, Caleb Douglas, Pat Bryant and Justice Hill, all came off the wire and scored 76.4 between them.
 
 ### The bottom
 
-John Barrows beat Josh Book 134.62-105.04 in the game for last place, with four players added this week who scored 49.02 together, so Josh takes the Golden Shitter. Josh has won seven titles and finished 12th in 2024. John, who finished 12th the last time he began a season as the defending champion, in 2021, got out of it this time.
+John Barrows beat Josh Book 134.62-105.04, and Josh takes the Golden Shitter from Nate, his second in three seasons. Josh cut Jordyn Tyson on Sunday for Jordan Watkins, who started and scored 0. Tyson is the player he got from Nate in November for Jared Goff, who starts in the title game. The two teams meet again in the last week of the consolation bracket.
 
-### How the finalists were built
+### The scoring
 
-Through the quarterfinals, 42.6% of Nate's playoff points came from free agents, the highest of the four semifinalists, and recent champions have leaned on the draft: since 2021 the five champions took between 6.8% and 14.4% of their regular-season points from free agents, against Nate's 34.9% this season. Across all 19 seasons there is no link between how heavily a team used players it didn't draft and how far it went.
+The league averaged 125.03 in Week 16, the lowest week of the season and lower than any regular-season week from 2021 through 2025. The best score, Tanner Edwards's 156.62, came in a consolation game.
 
 Every week's issue is in [the newsletter archive](../newsletter/index.html).
