@@ -534,7 +534,7 @@ def page_home(site: Site):
                      f'<div class="sub">{e(top["owner_name"])}{" · " + e(top["context"]) if top["context"] else ""}</div></a>')
     story = d.content("home.md")
     titles = sorted((c for c in d.career.values() if c["titles"]), key=lambda c: (-c["titles"], c["owner_name"]))
-    featured_ids = ["SL-DYNASTY-OWNER_006", "SL-SEMIFINAL-OWNER_009"]
+    featured_ids = ["SL-DYNASTY-OWNER_006", "SL-FINALS-OWNER_009"]
     active = [x for x in d.storylines if x["status"] == "Active"]
     featured = [x for x in d.storylines if x["storyline_id"] in featured_ids]
     featured += [x for x in active if x not in featured][: max(0, 3 - len(featured))]
@@ -1281,8 +1281,8 @@ STORY_CATEGORY_LABELS = {
     "streak": "Streaks", "trade_partnership": "Trade partnerships", "trade_activity": "Trade activity",
     "draft_loyalty": "Draft loyalty", "membership": "Membership", "franchise_lineage": "Franchise lineage",
     "first_titles": "First titles", "schedule_luck": "Schedule luck", "regular_season_byes": "Regular-season byes",
-    "playoff_pattern": "Playoff patterns", "what_if": "What might have been", "trade_saga": "Trade sagas",
-    "big_bids": "Biggest bids", "draft_paradox": "Draft paradoxes", "round_trip": "Round trips",
+    "perennial_contender": "Perennial contenders", "playoff_performance": "Playoff performances", "trade_saga": "Trade sagas",
+    "big_bids": "Biggest bids", "draft_hits": "Draft hits", "scoring": "Scoring",
     "season_pattern": "Same story every season", "namesakes": "Namesakes",
 }
 STATUS_KIND = {"Active": "primary", "Developing": "accent", "Dormant": "secondary", "Resolved": "outline", "Historical": "outline"}
